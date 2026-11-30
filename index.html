@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manāzil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&family=Inter:wght@400;500&family=Noto+Serif+Bengali:wght@300;400&family=Noto+Nastaliq+Urdu&family=Noto+Serif:wght@300;400&display=swap" rel="stylesheet">
+<style>
+/* VOICE hushed, contemplative; one line of light in the dark
+   IDEA a night sky with a single verse hanging in it, like the crescent itself
+   PICTURE the ayah, large and floating; optional live moon and stars behind it
+   COLOUR black ground in every theme; moonlight ink #e8ecef; dim silver #8b97a3; faint dawn accent #c9b98f for the moon only
+   TYPE Amiri Quran for Arabic, Newsreader for Latin text, Inter for the small interface
+   LAYOUT one centred column on every screen; settings as a bottom sheet; about as a scrolling reading page */
+:root{color-scheme:dark;--bg:#000;--ink:#e8ecef;--dim:#8b97a3;--faint:#4a535c;--line:#1d2328;--sheet:#0b0e11;--moon:#e9e3cf;--size:1}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 2s}
+#sky.on{opacity:1}
+#glow{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 2s,background 4s}
+#glow.on{opacity:1}
+main{position:fixed;inset:0;display:grid;place-items:center;padding:max(64px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(88px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));overflow-y:auto}
+#verse{width:min(720px,100%);text-align:center;opacity:0;transition:opacity 1.6s ease;will-change:transform}
+#verse.show{opacity:1}
+#verse.float{animation:float 22s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.bism{font:calc(20px*var(--size))/1.6 'Amiri Quran',serif;color:var(--dim);margin:0 0 18px;direction:rtl}
+.ln{margin:0 auto 22px;max-width:34em}
+.ln:last-child{margin-bottom:0}
+.ar{font-family:'Amiri Quran','Noto Naskh Arabic',serif;font-size:calc(clamp(26px,4.6vw,40px)*var(--size));line-height:2.05;direction:rtl}
+.lat{font-family:Newsreader,'Noto Serif',Georgia,serif;font-weight:300;font-size:calc(clamp(20px,2.9vw,27px)*var(--size));line-height:1.5;text-wrap:balance}
+.bn{font-family:'Noto Serif Bengali','Noto Serif',serif;font-weight:300;font-size:calc(clamp(19px,2.7vw,25px)*var(--size));line-height:1.7}
+.ur{font-family:'Noto Nastaliq Urdu',serif;font-size:calc(clamp(18px,2.6vw,24px)*var(--size));line-height:2.3;direction:rtl}
+.rtl{direction:rtl}
+.ln+.ln.lat,.ln+.ln.bn,.ln+.ln.ur{color:#c3cad0}
+#ref{position:fixed;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));text-align:center;font-size:13px;color:var(--dim);letter-spacing:.01em;pointer-events:none;padding:0 200px;opacity:0;transition:opacity 2s}
+#ref.show{opacity:1}
+.corner{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));min-width:44px;height:44px;padding:0 12px;border:0;background:transparent;color:var(--faint);font-size:13px;cursor:pointer;border-radius:22px;transition:color .3s,background .3s}
+.corner:hover,.corner:focus-visible{color:var(--ink);background:#ffffff0d;outline:none}
+#bSet,#bFull{position:static}
+.rgrp{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:2px}
+body.quiet .corner,body.quiet #ref{opacity:0;pointer-events:none;transition:opacity .8s}
+body.quiet .rgrp{pointer-events:none}
+body.quiet.peek .corner{opacity:1;pointer-events:auto}
+body.quiet .corner:focus-visible{opacity:1;pointer-events:auto}
+body.quiet{cursor:none}body.quiet.peek{cursor:auto}
+#bAbout{left:max(10px,env(safe-area-inset-left))}
+#intro{position:fixed;inset:0;display:grid;place-items:center;text-align:center;color:var(--dim);font:300 18px/1.6 Newsreader,serif;transition:opacity 1.2s;padding:24px}
+#intro.gone{opacity:0;pointer-events:none}
+/* bottom sheet */
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:86%;overflow-y:auto;background:var(--sheet);border-top:1px solid var(--line);border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);padding:10px max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));z-index:5}
+#sheet.open{transform:none}
+.sheet-in{max-width:620px;margin:0 auto}
+.grab{width:38px;height:4px;border-radius:2px;background:#2b3238;margin:6px auto 14px}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.sh h2{font:400 19px/1.2 Newsreader,serif;margin:0}
+.x{width:44px;height:44px;border:0;background:transparent;color:var(--dim);font-size:22px;cursor:pointer;border-radius:22px}
+.x:hover,.x:focus-visible{color:var(--ink);background:#ffffff0d;outline:none}
+fieldset{border:0;padding:0;margin:18px 0 0}
+legend,.lbl{font-size:13px;color:var(--dim);margin-bottom:8px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:8px 14px;border:1px solid #2a3137;border-radius:20px;background:transparent;cursor:pointer;color:#b9c2ca;transition:all .2s}
+.chip[aria-pressed=true]{background:var(--ink);color:#000;border-color:var(--ink)}
+.chip:focus-visible{outline:2px solid #8fb3d1;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.inp{min-height:44px;padding:9px 12px;border:1px solid #2a3137;border-radius:10px;background:#05080a;font-size:16px;flex:1 1 180px}
+.inp:focus{outline:2px solid #8fb3d1;outline-offset:1px}
+.btn{min-height:44px;padding:9px 16px;border:1px solid #2a3137;border-radius:10px;background:#11161a;cursor:pointer}
+.btn:hover,.btn:focus-visible{background:#182026;outline:none}
+.note{font-size:13px;color:var(--dim);margin:8px 0 0}
+input[type=range]{width:100%;accent-color:#cfd6dc;height:32px}
+details.adv{margin-top:22px;border-top:1px solid var(--line);padding-top:6px}
+details.adv>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#c3cad0;list-style:none}
+details.adv>summary::-webkit-details-marker{display:none}
+details.adv>summary::after{content:'+';margin-left:auto;color:var(--dim);font-size:20px}
+details.adv[open]>summary::after{content:'–'}
+.tog{display:flex;justify-content:space-between;align-items:center;min-height:44px;gap:12px;border-bottom:1px solid #12171b}
+.tog input{width:22px;height:22px;accent-color:#cfd6dc}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;font-size:14px;margin:4px 0 0}
+.facts dt{color:var(--dim)}.facts dd{margin:0}
+.view{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.view b{font-weight:500}
+.view p{margin:4px 0 0;font-size:14px;color:#aeb7bf}
+select.inp{appearance:auto}
+#place{color:var(--ink)}
+.dl{display:none}
+/* about page */
+#about{position:fixed;inset:0;overflow-y:auto;background:#000;z-index:6;display:none}
+#about.open{display:block}
+.ab{max-width:680px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 80px max(20px,env(safe-area-inset-left));font:300 18px/1.7 Newsreader,Georgia,serif;color:#d6dce1}
+.ab h1{font:300 clamp(34px,6vw,48px)/1.08 Newsreader,serif;letter-spacing:-.02em;margin:24px 0 10px;color:var(--ink)}
+.ab h2{font:400 26px/1.2 Newsreader,serif;margin:52px 0 12px;color:var(--ink)}
+.ab h3{font:500 15px/1.3 Inter,sans-serif;margin:30px 0 6px;color:var(--ink)}
+.ab p{margin:0 0 16px}
+.ab blockquote{margin:22px 0;padding:0 0 0 18px;border-left:1px solid #39424a;color:var(--ink)}
+.ab blockquote .arq{font:24px/2 'Amiri Quran',serif;direction:rtl;display:block;margin-bottom:6px}
+.ab cite{display:block;font:13px/1.5 Inter,sans-serif;color:var(--dim);font-style:normal;margin-top:6px}
+.ab a{color:#b9d0e2;text-underline-offset:3px}
+.ab .lead{font-size:21px;color:var(--ink)}
+.ab .toc{display:flex;flex-wrap:wrap;gap:8px 16px;font:14px Inter,sans-serif;margin:18px 0 0}
+.tw{overflow-x:auto;margin:16px 0}
+.ab table{border-collapse:collapse;font:14px/1.45 Inter,sans-serif;width:100%}
+.ab th,.ab td{text-align:left;padding:7px 8px;border-bottom:1px solid #1b2126;vertical-align:top}
+.ab th{color:var(--dim);font-weight:500}
+.ab td:first-child{white-space:nowrap;color:var(--dim)}
+.ab ul{padding-left:20px}.ab li{margin-bottom:8px}
+.ab .src{font:14px/1.55 Inter,sans-serif}
+.abtop{position:sticky;top:0;display:flex;justify-content:flex-end;padding:8px max(12px,env(safe-area-inset-right));background:linear-gradient(#000,#000d 70%,#0000);z-index:2}
+@media (prefers-reduced-motion:reduce){#verse.float{animation:none}#verse,#sky,#glow,#sheet{transition:none}}
+@media (max-width:600px){#ref{bottom:max(64px,calc(env(safe-area-inset-bottom) + 52px));padding:0 20px}.facts{grid-template-columns:minmax(0,1fr)}.facts dt{margin-top:6px}}
+.cf{display:grid;gap:16px;margin:22px 0 6px}.cf2{display:grid;gap:16px;grid-template-columns:1fr 1fr}@media(max-width:560px){.cf2{grid-template-columns:1fr}}
+.cf label{display:grid;gap:7px;font:500 13px/1.3 Inter,system-ui,sans-serif;color:var(--dim);letter-spacing:.02em}
+.cf input,.cf select,.cf textarea{width:100%;height:auto;box-sizing:border-box;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:13px 14px;font:400 16px/1.5 Newsreader,Georgia,serif;color:var(--ink);resize:vertical}
+.cf input:focus,.cf select:focus,.cf textarea:focus{outline:none;border-color:#6d7f8f;box-shadow:0 0 0 3px rgba(185,208,226,.12)}
+.cf .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.cf button{justify-self:start;min-height:46px;padding:0 26px;border-radius:999px;border:1px solid #cfd6dc;background:#e8ecef;color:#000;font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.cf button:disabled{opacity:.5;cursor:default}.cfmsg{margin:0;min-height:1.4em;font:400 15px/1.5 Inter,system-ui,sans-serif;color:#b9d0e2}.cfmsg.err{color:#e6a5a0}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="glow" aria-hidden="true"></div>
+<div id="intro" aria-live="polite">Finding your moon…</div>
+<main><div id="verse" class="float" aria-live="polite"></div></main>
+<div id="ref"></div>
+<button class="corner" id="bAbout" type="button">About</button>
+<div class="rgrp"><button class="corner" id="bFull" type="button" aria-pressed="false">Full screen</button><button class="corner" id="bSet" type="button" aria-controls="sheet" aria-expanded="false">Settings</button></div>
+
+<section id="sheet" role="dialog" aria-label="Settings" aria-modal="false">
+ <div class="sheet-in">
+  <div class="grab"></div>
+  <div class="sh"><h2>Settings</h2><button class="x" id="bClose" type="button" aria-label="Close settings">×</button></div>
+
+  <fieldset><legend>Show</legend><div class="chips" id="langs"></div></fieldset>
+
+  <fieldset><legend>English translation</legend><div class="chips" id="engs"></div></fieldset>
+
+  <fieldset><legend>Your place</legend>
+   <div class="row"><span id="place">—</span></div>
+   <div class="row" style="margin-top:8px"><input class="inp" id="city" list="cities" placeholder="Search a city" autocomplete="off" aria-label="Search a city"><button class="btn" id="bCity" type="button">Set</button></div>
+   <datalist id="cities"></datalist>
+   <p class="note" id="placeNote"></p>
+  </fieldset>
+
+  <details class="adv" id="adv"><summary>Advanced settings</summary>
+
+   <fieldset><legend>Text size</legend><input type="range" id="size" min="0.75" max="1.5" step="0.05" value="1" aria-label="Text size"></fieldset>
+
+   <fieldset><legend>More translations (any number)</legend>
+    <div class="row"><select class="inp" id="more" aria-label="Add a translation"></select><button class="btn" id="bAdd" type="button">Add</button></div>
+    <div class="chips" id="extra" style="margin-top:10px"></div>
+   </fieldset>
+
+   <fieldset><legend>Your own Qur'an file</legend>
+    <div class="row"><input class="inp" id="upName" placeholder="Name it, e.g. My grandmother's translation" aria-label="Name of your file"><input type="file" id="upFile" accept=".txt,.json,text/plain,application/json" aria-label="Choose a file"></div>
+    <p class="note">A text file with one verse per line (6,236 lines), or the Tanzil format <code>surah|ayah|text</code>, or a JSON list. It stays in this browser only.</p>
+    <div class="chips" id="mine" style="margin-top:8px"></div>
+   </fieldset>
+
+   <fieldset><legend>Visuals</legend>
+    <label class="tog"><span>The moon, as it is now</span><input type="checkbox" id="vMoon"></label>
+    <label class="tog"><span>Stars</span><input type="checkbox" id="vStars"></label>
+    <label class="tog"><span>Sky light from your sun's height</span><input type="checkbox" id="vGlow"></label>
+    <label class="tog"><span>Gentle floating</span><input type="checkbox" id="vFloat" checked></label>
+    <label class="tog"><span>Name the surah and verse</span><input type="checkbox" id="vRef" checked></label>
+   </fieldset>
+
+   <fieldset><legend>How the month is portioned</legend>
+    <div class="chips" id="sys">
+     <button class="chip" type="button" data-sys="hosein" aria-pressed="true">Whole surahs (Hosein)</button>
+     <button class="chip" type="button" data-sys="juz" aria-pressed="false">Standard 30 juz</button>
+    </div>
+   </fieldset>
+
+   <fieldset><legend>Exact place</legend>
+    <div class="row"><input class="inp" id="lat" inputmode="decimal" placeholder="Latitude" aria-label="Latitude"><input class="inp" id="lon" inputmode="decimal" placeholder="Longitude" aria-label="Longitude"><button class="btn" id="bLL" type="button">Set</button></div>
+   </fieldset>
+
+   <fieldset><legend>Look at another moment</legend>
+    <div class="row"><input class="inp" type="datetime-local" id="when" aria-label="Another moment"><button class="btn" id="bWhen" type="button">Go</button><button class="btn" id="bNow" type="button">Now</button></div>
+   </fieldset>
+
+   <fieldset><legend>The clock right now</legend><dl class="facts" id="facts"></dl></fieldset>
+
+   <fieldset><legend>Other ways to look (in development)</legend>
+    <div class="view"><b>The earth view.</b><p>A turning globe showing which verse every place on earth is facing at this same instant, the sunset line carrying the reading westward around the planet.</p></div>
+    <div class="view"><b>The cosmic view.</b><p>The sun, earth and moon in their real positions, the moon's orbit drawn as a ring of the month's portions, with the 28 lunar mansions and their letters as an optional outer ring.</p></div>
+   </fieldset>
+  </details>
+  <p class="note" style="margin-top:22px"><a href="#about" id="lAbout" style="color:#b9d0e2">What this is, and its sources</a> · <a href="#a-contact" id="lContact" style="color:#b9d0e2">Questions or using Manāzil on your site</a></p>
+ </div>
+</section>
+
+<article id="about" aria-label="About Manāzil">
+ <div class="abtop"><button class="x" id="bAbClose" type="button" aria-label="Back to the verse">×</button></div>
+ <div class="ab">
+  <h1>Manāzil</h1>
+  <p class="lead">The Qur'an, moving with the moon. Wherever you are, the page shows the one verse that belongs to this moment: counted from your own sunset, your own crescent, your own place under the sky.</p>
+  <nav class="toc" aria-label="Sections"><a href="#a-idea">The idea</a><a href="#a-clock">How the clock works</a><a href="#a-hosein">Imran Hosein</a><a href="#a-ibnarabi">Ibn Arabi</a><a href="#a-ali">Imam Ali</a><a href="#a-masters">The masters</a><a href="#a-texts">Texts and translations</a><a href="#a-lens">A lens, not an oracle</a><a href="#a-sources">Sources</a><a href="#a-contact">Contact</a></nav>
+
+  <h2 id="a-idea">The idea</h2>
+  <p>The Qur'an names itself a recitation, and the tradition holds that it is never silent: somewhere on earth, at every moment, someone is reading it. Manāzil makes that visible. It treats the whole Qur'an as one continuous reading spread across a lunar month, and it treats the moon as the hand of the clock.</p>
+  <p>Because each place has its own sunset and its own first sight of the crescent, every place on earth stands at a different line at the same instant. Atlanta, Jakarta and Dakar are reading different verses right now. The earth, turning, carries the reading around itself. You can make any point the centre and look from there: your own place is one such centre, and so is the Qur'an itself.</p>
+  <p>The name comes from the Qur'an's own word for the moon's stations: <i>“And the moon, We have measured for it stations (manāzil), until it returns like an old date stalk”</i> (Yā Sīn 36:39; see also Yūnus 10:5). The great Andalusian mystic Ibn Arabi used the same word for the 114 surahs.</p>
+
+  <h2 id="a-clock">How the clock works</h2>
+  <h3>Your place</h3>
+  <p>The page guesses your area from your device's time zone and lets you choose any city or exact coordinates. Nothing about your place leaves your device; every calculation runs in your own browser.</p>
+  <h3>Your month</h3>
+  <p>The page computes the new moon, then predicts the first evening the young crescent can be seen with the naked eye from your place, using the visibility criterion published by the astronomer Mohammad Odeh (2004). That sunset begins Day 1. If the crescent cannot be seen, the month completes 30 days, as the Prophet ﷺ taught. Because this follows your own sky, your month may begin a day earlier or later than someone else's.</p>
+  <p>Near the poles, where the sun may not set for weeks, the clock uses the nearest workable latitude, 65°, a common practice for prayer times in the far north and south. If a place there ever has an unusually long or short month, the final portion stretches or gathers so the whole Qur'an is still read within the month.</p>
+  <h3>Your day</h3>
+  <p>Each day begins at your sunset, the start of the day in the Islamic reckoning. Within the day, the text advances by word count from one sunset to the next, so a long verse holds the present longer than a short one.</p>
+  <h3>The portions</h3>
+  <p>By default the month follows Imran N. Hosein's whole-surah portions, with Sūrat al-Fātiḥa opening every day. No surah is ever divided. You can switch to the standard 30 juz in the settings.</p>
+  <div class="tw"><table><thead><tr><th>Day</th><th>Surahs</th><th>Day</th><th>Surahs</th></tr></thead><tbody id="ptable"></tbody></table></div>
+  <p>In a 29-day month, the last short surahs close Day 29, so the reading finishes as your new crescent appears. As Hosein advises, the reading never finishes early.</p>
+
+  <h2 id="a-hosein">Imran N. Hosein: The Qur'an and the Moon</h2>
+  <p>The method comes from Imran N. Hosein's 2020 book <i>The Qur'an and the Moon: Divine Methodology for Monthly Recitation of the Qur'an</i>. His starting point is the yearly review of the whole Qur'an with the angel Gabriel in Ramadan, and the Prophet's advice to Abdullah ibn Amr: <i>“Read the Qur'an once in every month”</i> (Bukhārī; Muslim).</p>
+  <p>Hosein argues that the surahs are already the divisions God made, so a daily portion should never cut one. He reads the order of the surahs as a lunar rhythm: the longest come first, <i>“when the moon is young”</i>, and they grow shorter as the moon grows old. Al-Anfāl and al-Tawbah fall together on the seventh day; Sūrat al-Nūr, the surah of light, falls on the night of the full moon; al-Najm and al-Qamar, the star and the moon, fall as the moon wanes.</p>
+  <blockquote>“The Qur'an must be recited with the ‘moon’, and then studied like the ‘stars’.”<cite>Imran N. Hosein, The Qur'an and the Moon (2020), preface</cite></blockquote>
+  <p>Manāzil uses his portions with gratitude and credits the method to him. It does not take up his wider views on other subjects. His book is free to read on <a href="https://imranhosein.org/o/wp-content/uploads/2021/04/Text-Final-The-Quran-and-the-Moon-Web.pdf" rel="noopener">his own website</a>.</p>
+
+  <h2 id="a-ibnarabi">Ibn Arabi: the stations, the moon and the turning of speech</h2>
+  <p>Muḥyī al-Dīn Ibn Arabi (1165–1240) wrote at length about time, the moon and the surahs as stations of a journey. The translations below are ours, from the Arabic.</p>
+  <h3>Every day belongs to its owner</h3>
+  <p>In his short <i>Book of the Days of the Divine Affair</i> (<i>Kitāb Ayyām al-Sha'n</i>), a commentary on <i>“Every day He is engaged in some affair”</i> (55:29), he says a day runs from sunrise to sunrise, or sunset to sunset, or noon to noon, <i>“according to the owner of the day.”</i> There is no single day for everyone. This is the warrant for counting each reader's day from their own sunset.</p>
+  <p>In the same treatise he says each ordinary day holds <i>“the end of three hundred and sixty days”</i>, one full turn of the heavens, which he measures by the lunar stations. He also notes that the Arabs count the night before the day because their time is lunar.</p>
+  <blockquote><span class="arq">فلكٌ يدور وخلقٌ يدور وكلامٌ يدور وحروفٌ تدور</span>“The sphere turns, creation turns, speech turns, letters turn.”<cite>Ibn Arabi, Kitāb Ayyām al-Sha'n</cite></blockquote>
+  <h3>The surahs as stations</h3>
+  <p>In his vast <i>Meccan Openings</i> (<i>al-Futūḥāt al-Makkiyya</i>), 114 chapters on the “stations” (chapters 270–383) correspond one by one to the 114 surahs, read from the last surah to the first as an ascent. Chapter 22, on <i>the Station of Stations</i>, sorts every surah into nineteen families by how it opens: with praise, with mysterious letters, with an oath, with a command, with a question. His opening verse there: <i>“the stations flow within the stations.”</i></p>
+  <h3>Always full, always dark</h3>
+  <p>The chapter that corresponds to Sūrat al-Qamar (chapter 330) is titled <i>the station of the moon, from the crescent, from the full moon</i>. It calls the moon an isthmus between crescent and full, and observes that when the moon is hidden from us beside the sun, the face turned toward the sun is full at that very moment.</p>
+  <blockquote>“So it never ceases to be always full and always dark.”<cite>Ibn Arabi, al-Futūḥāt al-Makkiyya, ch. 330</cite></blockquote>
+  <p>This is the heart of Manāzil. The Qur'an is always whole. What changes is only the face turned toward you.</p>
+  <h3>Twenty-eight letters, twenty-eight stations</h3>
+  <p>In chapter 198 of the <i>Futūḥāt</i>, Ibn Arabi aligns the 28 lunar stations with the 28 letters of Arabic and with Names of God, and insists that the letters determine the stations, not the reverse. In Titus Burckhardt's account, the sun corresponds to the Name <i>al-Nūr</i>, the Light, and the moon to <i>al-Mubīn</i>, the Manifest: the light, made legible.</p>
+
+  <h2 id="a-ali">Imam Ali: the carriage of night and day</h2>
+  <p><i>Nahj al-Balāgha</i>, the sermons, letters and sayings of Imam ʿAlī ibn Abī Ṭālib compiled by al-Sharīf al-Raḍī around 1009, is read across Sunni and Shia traditions. Several passages speak directly to this page.</p>
+  <p>To his son he wrote that whoever rides the carriage of night and day is carried along by it:</p><blockquote>“…even though he may be stationary.”<cite>Nahj al-Balāgha, Letter 31 (to his son), trans. Sayed Ali Reza</cite></blockquote>
+  <p>That is what opening this page feels like: you sat still, and the reading moved on. In Sermon 91 he describes how God set the sun and the moon moving through the stages of their paths so that night and day might be told apart and the reckoning of years be known. In Sermon 90 the sun and the moon <i>“make every fresh thing old and every distant thing near.”</i></p>
+  <blockquote>The Qur'an “contains news about the past, foretellings about the future and commandments for the present.”<cite>Nahj al-Balāgha, Saying 313, trans. Sayed Ali Reza</cite></blockquote>
+  <p>He describes the God-conscious standing at night <i>“reading portions of the Qur'an and reciting it in a well-measured way”</i> (Sermon 193), and calls the Book <i>“a light whose flames cannot be extinguished”</i> (Sermon 198). To Ibn Abbas he wrote that the Qur'an <i>“has many faces”</i> (Letter 76), which is why this page offers many translations side by side.</p>
+
+  <h2 id="a-masters">What the masters teach about reading like this</h2>
+  <p><b>Imām al-Ghazālī</b>, in the eighth book of the <i>Revival of the Religious Sciences</i>, on the proper conduct of recitation, treats quantity and portioning as outward matters and places the real work inward: reverence for the Speaker, presence of mind, reflection, being moved by each verse. So this page never counts how much you have read and never hurries you.</p>
+  <p><b>Shaykh ʿAbd al-Qādir al-Jīlānī</b>'s <i>al-Ghunya</i> arranges devotion around the lunar months and their sacred nights, and his teaching asks above all for sincerity. Nothing here measures you or displays you.</p>
+  <p><b>Rābiʿa al-ʿAdawiyya</b> is remembered for a prayer that asks to worship God not from fear of the Fire nor hope of the Garden but for God alone. So there are no streaks, points or rewards here. The moon is simply there when you come.</p>
+  <p><b>Hazrat Inayat Khan</b> taught that the universe works by rhythm, including <i>“the waxing and waning of the moon”</i>, with major and minor cycles moving inside one another. The day, the week and the month nest inside each other on this page in the same way.</p>
+  <p><b>William Chittick</b>, explaining Ibn Arabi, puts it simply: just as the Qur'an is God's book displaying His signs, so the cosmos is His book. Both are called <i>āyāt</i>, signs. Here the verse and the moon share one screen.</p>
+  <p><b>Seyyed Hossein Nasr</b> has spent a lifetime arguing that the cosmos is sacred and that modern, mechanical time has lost its meaning. Manāzil answers with a clock made of the real sky.</p>
+
+  <h2 id="a-texts">Texts and translations</h2>
+  <p>The Arabic is the standard Uthmani text in the reading of Ḥafṣ, shared by Sunni and Shia Muslims alike. English opens by default; you can switch on Arabic, Bangla, Urdu, Indonesian or Turkish, choose among three English translations, add any of more than thirty others from many schools and languages, or upload your own.</p>
+  <p>The Qur'an text and translations come from the <a href="https://tanzil.net/trans/" rel="noopener">Tanzil Project</a> through <a href="https://alquran.cloud" rel="noopener">AlQuran Cloud</a>. Tanzil's translations are provided for non-commercial use; Manāzil is free and carries no advertising. Each translation remains the work of its translator.</p>
+
+  <h2 id="a-lens">A lens, not an oracle</h2>
+  <p>The verse you see is not a message chosen for you or a reading of your fate. It is simply the line facing your place at this moment, in a reading that never stops. Sit with it as you would sit with any verse: with presence, with your own understanding, and with the scholars of your tradition.</p>
+
+  <h2 id="a-sources">Sources and further reading</h2>
+  <p>We link to each source where it is freely published, rather than hosting copies.</p>
+  <ul class="src">
+   <li>Imran N. Hosein, <i>The Qur'an and the Moon</i> (2020), free PDF at <a href="https://imranhosein.org/o/wp-content/uploads/2021/04/Text-Final-The-Quran-and-the-Moon-Web.pdf" rel="noopener">imranhosein.org</a>.</li>
+   <li>Ibn Arabi, <i>Kitāb Ayyām al-Sha'n</i>, Arabic critical edition by Maurizio Marconi, <i>El Azufre Rojo</i> XIV (2026), free PDF at <a href="https://revistas.um.es/azufre/article/download/710701/399961/2844441" rel="noopener">Universidad de Murcia</a>.</li>
+   <li>Ibn Arabi, <i>al-Futūḥāt al-Makkiyya</i>, Arabic text read online at <a href="https://futmak.com/english/chapters/?chapter=22" rel="noopener">Futmak, chapter 22</a>, <a href="https://futmak.com/english/chapters/?chapter=198" rel="noopener">chapter 198</a>, <a href="https://futmak.com/english/chapters/?chapter=330" rel="noopener">chapter 330</a> and <a href="https://futmak.com/english/chapters/?chapter=360" rel="noopener">chapter 360</a>.</li>
+   <li>Titus Burckhardt, “Astronomical Cycles According to Ibn ʿArabi”, from <i>Mystical Astrology According to Ibn ʿArabi</i>, free at <a href="https://www.themathesontrust.org/library/astrology-cycles-burckhardt-ibn-arabi" rel="noopener">The Matheson Trust</a>.</li>
+   <li>Michel Chodkiewicz, “The Futūḥāt Makkiyya and Its Commentators: Some Unresolved Enigmas”, at the <a href="https://ibnarabisociety.org/?p=6763" rel="noopener">Muhyiddin Ibn Arabi Society</a>.</li>
+   <li><i>Nahj al-Balāgha</i>, <a href="https://www.al-islam.org/nahjul-balagha-part-1-sermons" rel="noopener">Part 1, Sermons</a> and <a href="https://www.al-islam.org/nahjul-balagha-part-2-letters-and-sayings" rel="noopener">Part 2, Letters and Sayings</a>, at Al-Islam.org, with PDF downloads there.</li>
+   <li>Al-Ghazālī, <i>Iḥyā' ʿUlūm al-Dīn</i>, Book 8, <i>On Proper Conduct for the Recitation of the Qur'an</i>, trans. Islamic Texts Society; overview at <a href="https://www.ghazali.org/rrs-ovr/" rel="noopener">ghazali.org</a>.</li>
+   <li>Hazrat Inayat Khan, <i>The Mysticism of Sound and Music</i>; his teachings online at <a href="https://www.hazrat-inayat-khan.org/" rel="noopener">hazrat-inayat-khan.org</a>.</li>
+   <li>William C. Chittick, <i>The Self-Disclosure of God</i> (SUNY Press, 1998), <a href="https://www.sunypress.edu/isbn/9780791434031" rel="noopener">SUNY Press</a>.</li>
+   <li>Seyyed Hossein Nasr, <i>Knowledge and the Sacred</i> (1981 Gifford Lectures).</li>
+   <li>Mohammad Sh. Odeh, “New Criterion for Lunar Crescent Visibility”, <i>Experimental Astronomy</i> 18 (2004).</li>
+   <li>Qur'an text and translations: <a href="https://tanzil.net/trans/" rel="noopener">Tanzil Project</a>, via <a href="https://alquran.cloud" rel="noopener">AlQuran Cloud</a>.</li>
+  </ul>
+
+  <h2 id="a-contact">Contact</h2>
+  <p>Questions, corrections, a translation you would like added, or a wish to use Manāzil on your own site, in a mosque, a classroom or another project: write to me. I am glad to help it travel.</p>
+  <form id="cform" class="cf" novalidate>
+   <div class="cf2">
+    <label>Your name<input name="name" type="text" autocomplete="name" required maxlength="120"></label>
+    <label>Your email<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+   </div>
+   <label>About<select name="topic"><option>A question</option><option>Using Manāzil on my site or project</option><option>A translation to add</option><option>A correction</option><option>Something else</option></select></label>
+   <label>Message<textarea name="message" rows="6" required maxlength="5000"></textarea></label>
+   <input name="website" type="text" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+   <button type="submit" id="cfSend">Send</button>
+   <p class="cfmsg" id="cfMsg" role="status" aria-live="polite"></p>
+  </form>
+  <p style="margin-top:26px">Or reach me directly:</p>
+  <ul class="src">
+   <li>Email: <a href="mailto:nabilrahman.rubab@gmail.com?subject=Man%C4%81zil">nabilrahman.rubab@gmail.com</a></li>
+   <li>WhatsApp: <b>@nabilnow</b></li>
+   <li>Website: <a href="https://nabilrahman.com" rel="noopener">nabilrahman.com</a></li>
+  </ul>
+  <p class="src" style="color:var(--dim);margin-top:30px">Made by <a href="https://nabilrahman.com" rel="noopener">Nabil Rahman</a>. Free, without advertising, for anyone who wants to read with the moon.</p>
+ </div>
+</article>
+<script>
+// Manazil astronomy engine: sun, moon, sunset, conjunction, Odeh crescent visibility.
+// Low-precision Meeus algorithms (moon ~0.05 deg, sun ~0.01 deg): ample for a reading clock.
+const Astro = (() => {
+  const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+  const sin = x => Math.sin(x * D2R), cos = x => Math.cos(x * D2R), tan = x => Math.tan(x * D2R);
+  const asin = x => Math.asin(x) * R2D, atan2 = (y, x) => Math.atan2(y, x) * R2D, acos = x => Math.acos(Math.max(-1, Math.min(1, x))) * R2D;
+  const norm = a => ((a % 360) + 360) % 360;
+  const jd = ms => ms / 86400000 + 2440587.5;
+  const msFromJd = j => (j - 2440587.5) * 86400000;
+
+  function sunEcl(ms) {
+    const T = (jd(ms) - 2451545) / 36525;
+    const L0 = norm(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
+    const M = norm(357.52911 + 35999.05029 * T - 0.0001537 * T * T);
+    const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * sin(M) + (0.019993 - 0.000101 * T) * sin(2 * M) + 0.000289 * sin(3 * M);
+    const om = 125.04 - 1934.136 * T;
+    const lon = norm(L0 + C - 0.00569 - 0.00478 * sin(om));
+    const e = 0.016708634 - 0.000042037 * T;
+    const v = M + C;
+    const R = 1.000001018 * (1 - e * e) / (1 + e * cos(v));
+    return { lon, lat: 0, dist: R * 149597870.7, T };
+  }
+
+  // Meeus ch.47, main periodic terms
+  const LR = [ // D, M, M', F, sigmaL (1e-6 deg), sigmaR (1e-3 km)
+    [0,0,1,0,6288774,-20905355],[2,0,-1,0,1274027,-3699111],[2,0,0,0,658314,-2955968],[0,0,2,0,213618,-569925],
+    [0,1,0,0,-185116,48888],[0,0,0,2,-114332,-3149],[2,0,-2,0,58793,246158],[2,-1,-1,0,57066,-152138],
+    [2,0,1,0,53322,-170733],[2,-1,0,0,45758,-204586],[0,1,-1,0,-40923,-129620],[1,0,0,0,-34720,108743],
+    [0,1,1,0,-30383,104755],[2,0,0,-2,15327,10321],[0,0,1,2,-12528,0],[0,0,1,-2,10980,79661],
+    [4,0,-1,0,10675,-34782],[0,0,3,0,10034,-23210],[4,0,-2,0,8548,-21636],[2,1,-1,0,-7888,24208],
+    [2,1,0,0,-6766,30824],[1,0,-1,0,-5163,-8379],[1,1,0,0,4987,-16675],[2,-1,1,0,4036,-12831],
+    [2,0,2,0,3994,-10445],[4,0,0,0,3861,-11650],[2,0,-3,0,3665,14403],[0,1,-2,0,-2689,-7003],
+    [2,0,-1,2,-2602,0],[2,-1,-2,0,2390,10056],[1,0,1,0,-2348,6322],[2,-2,0,0,2236,-9884]];
+  const B = [ // D, M, M', F, sigmaB
+    [0,0,0,1,5128122],[0,0,1,1,280602],[0,0,1,-1,277693],[2,0,0,-1,173237],[2,0,-1,1,55413],[2,0,-1,-1,46271],
+    [2,0,0,1,32573],[0,0,2,1,17198],[2,0,1,-1,9266],[0,0,2,-1,8822],[2,-1,0,-1,8216],[2,0,-2,-1,4324],
+    [2,0,1,1,4200],[2,1,0,-1,-3359],[2,-1,-1,1,2463],[2,-1,0,1,2211],[2,-1,-1,-1,2065],[0,1,-1,-1,-1870]];
+
+  function moonEcl(ms) {
+    const T = (jd(ms) - 2451545) / 36525;
+    const Lp = norm(218.3164477 + 481267.88123421 * T - 0.0015786 * T * T);
+    const D = norm(297.8501921 + 445267.1114034 * T - 0.0018819 * T * T);
+    const M = norm(357.5291092 + 35999.0502909 * T);
+    const Mp = norm(134.9633964 + 477198.8675055 * T + 0.0087414 * T * T);
+    const F = norm(93.2720950 + 483202.0175233 * T - 0.0036539 * T * T);
+    const E = 1 - 0.002516 * T;
+    let sl = 0, sr = 0, sb = 0;
+    for (const [d, m, mp, f, l, r] of LR) {
+      const arg = d * D + m * M + mp * Mp + f * F, ef = Math.abs(m) === 1 ? E : Math.abs(m) === 2 ? E * E : 1;
+      sl += l * ef * sin(arg); sr += r * ef * cos(arg);
+    }
+    for (const [d, m, mp, f, b] of B) {
+      const ef = Math.abs(m) === 1 ? E : Math.abs(m) === 2 ? E * E : 1;
+      sb += b * ef * sin(d * D + m * M + mp * Mp + f * F);
+    }
+    const A1 = 119.75 + 131.849 * T, A2 = 53.09 + 479264.29 * T, A3 = 313.45 + 481266.484 * T;
+    sl += 3958 * sin(A1) + 1962 * sin(Lp - F) + 318 * sin(A2);
+    sb += -2235 * sin(Lp) + 382 * sin(A3) + 175 * sin(A1 - F) + 175 * sin(A1 + F) + 127 * sin(Lp - Mp) - 115 * sin(Lp + Mp);
+    const om = 125.04452 - 1934.136261 * T;
+    return { lon: norm(Lp + sl / 1e6 - 0.00478 * sin(om)), lat: sb / 1e6, dist: 385000.56 + sr / 1000, T };
+  }
+
+  function eqFromEcl(lon, lat, T) {
+    const eps = 23.439291 - 0.0130042 * T;
+    const ra = norm(atan2(sin(lon) * cos(eps) - tan(lat) * sin(eps), cos(lon)));
+    const dec = asin(sin(lat) * cos(eps) + cos(lat) * sin(eps) * sin(lon));
+    return { ra, dec };
+  }
+  function gmst(ms) { const d = jd(ms) - 2451545, T = d / 36525; return norm(280.46061837 + 360.98564736629 * d + 0.000387933 * T * T); }
+  function horiz(ms, lat, lon, ra, dec) {
+    const H = norm(gmst(ms) + lon - ra);
+    const alt = asin(sin(lat) * sin(dec) + cos(lat) * cos(dec) * cos(H));
+    const az = norm(atan2(-sin(H) * cos(dec), cos(lat) * sin(dec) - sin(lat) * cos(dec) * cos(H)));
+    return { alt, az };
+  }
+  function sunAt(ms, lat, lon) { const s = sunEcl(ms), q = eqFromEcl(s.lon, s.lat, s.T); return { ...s, ...q, ...horiz(ms, lat, lon, q.ra, q.dec) }; }
+  function moonAt(ms, lat, lon) {
+    const m = moonEcl(ms), q = eqFromEcl(m.lon, m.lat, m.T), h = horiz(ms, lat, lon, q.ra, q.dec);
+    const hp = asin(6378.14 / m.dist);
+    return { ...m, ...q, ...h, hp, altTopo: h.alt - hp * cos(h.alt), sd: 0.27245 * hp * 60 }; // sd in arcmin (topocentric approx)
+  }
+  // elongation (moon - sun) in ecliptic longitude, 0..360: 0 = new, 180 = full
+  function phaseAngle(ms) { return norm(moonEcl(ms).lon - sunEcl(ms).lon); }
+  function illum(ms) {
+    const s = sunEcl(ms), m = moonEcl(ms);
+    const el = acos(cos(m.lat) * cos(m.lon - s.lon));
+    return { fraction: (1 - cos(el)) / 2, waxing: phaseAngle(ms) < 180, elong: el };
+  }
+
+  // conjunction nearest to a guess, refined by Newton on longitude difference
+  function conjunctionNear(ms) {
+    let t = ms;
+    for (let i = 0; i < 12; i++) {
+      let d = phaseAngle(t); if (d > 180) d -= 360;
+      t -= d / 12.190749 * 86400000; // mean synodic rate deg/day
+      if (Math.abs(d) < 1e-5) break;
+    }
+    return t;
+  }
+  function prevConjunction(ms) {
+    let d = phaseAngle(ms); // degrees since last new moon
+    let t = conjunctionNear(ms - d / 12.190749 * 86400000);
+    if (t > ms) t = conjunctionNear(t - 29.530589 * 86400000);
+    return t;
+  }
+
+  // Sunset: first downward crossing of -0.833 deg after t0. Polar fallback clamps latitude.
+  function crossing(t0, lat, lon, h0, down, maxH = 30) {
+    const step = 600000; let t = t0, a = sunAt(t, lat, lon).alt - h0;
+    for (let i = 0; i < maxH * 6; i++) {
+      const t2 = t + step, b = sunAt(t2, lat, lon).alt - h0;
+      if (down ? (a > 0 && b <= 0) : (a < 0 && b >= 0)) {
+        let lo = t, hi = t2;
+        for (let k = 0; k < 20; k++) { const mid = (lo + hi) / 2, c = sunAt(mid, lat, lon).alt - h0; if ((c > 0) === down) lo = mid; else hi = mid; }
+        return (lo + hi) / 2;
+      }
+      t = t2; a = b;
+    }
+    return null;
+  }
+  const POLAR = 65;
+  function effLat(lat) { return Math.max(-58, Math.min(58, lat)); }
+  function sunsetAfter(t0, lat, lon) {
+    const r = crossing(t0, lat, lon, -0.833, true);
+    if (r !== null) return r;
+    return crossing(t0, effLat(lat), lon, -0.833, true, 40);
+  }
+  function sunsetBefore(t0, lat, lon) {
+    let r = sunsetAfter(t0 - 30 * 3600000, lat, lon);
+    if (r > t0) r = sunsetAfter(t0 - 54 * 3600000, lat, lon);
+    while (true) { const n = sunsetAfter(r + 3600000, lat, lon); if (n > t0) return r; r = n; }
+  }
+  function moonsetAfter(t0, lat, lon) {
+    const step = 120000; let t = t0;
+    for (let i = 0; i < 360; i++) { t += step; if (moonAt(t, lat, lon).altTopo < -0.27) return t; }
+    return null;
+  }
+
+  // Odeh (2004) crescent visibility at the evening of a given sunset
+  function crescent(sunset, conj, lat, lon) {
+    const out = { sunset, age: (sunset - conj) / 3600000, V: -99, zone: 'D', lag: 0 };
+    if (sunset <= conj) return out;
+    const L = lat === effLat(lat) ? lat : effLat(lat);
+    const ms = moonsetAfter(sunset, L, lon);
+    if (!ms) return out;
+    out.lag = (ms - sunset) / 60000;
+    const tb = sunset + (ms - sunset) * 4 / 9;
+    const s = sunAt(tb, L, lon), m = moonAt(tb, L, lon);
+    const arcv = m.altTopo - s.alt;
+    const arcl = acos(sin(s.dec) * sin(m.dec) + cos(s.dec) * cos(m.dec) * cos(s.ra - m.ra));
+    const W = m.sd * (1 - cos(arcl));
+    out.V = arcv - (-0.1018 * W ** 3 + 0.7319 * W ** 2 - 6.3226 * W + 7.1651);
+    out.zone = out.V >= 5.65 ? 'A' : out.V >= 2 ? 'B' : out.V >= -0.96 ? 'C' : 'D';
+    out.arcl = arcl; out.arcv = arcv; out.W = W;
+    return out;
+  }
+  // First evening after conjunction where the crescent is naked-eye visible (Odeh zone A); max third evening.
+  function monthStartAfterConj(conj, lat, lon) {
+    let ss = sunsetAfter(conj - 6 * 3600000, lat, lon);
+    if (ss < conj) ss = sunsetAfter(conj, lat, lon);
+    const tried = [];
+    for (let i = 0; i < 3; i++) {
+      const c = crescent(ss, conj, lat, lon); tried.push(c);
+      if (c.zone === 'A') return { start: ss, crescent: c, tried };
+      ss = sunsetAfter(ss + 3600000, lat, lon);
+    }
+    return { start: tried[2].sunset, crescent: tried[2], tried };
+  }
+
+  // The lunar month containing `now` for a place
+  function lunarMonth(now, lat, lon) {
+    lat = Math.max(-POLAR, Math.min(POLAR, lat)); // above 65 deg the nearest workable latitude is used
+    let c0 = prevConjunction(now);
+    let m = monthStartAfterConj(c0, lat, lon);
+    if (m.start > now) { c0 = prevConjunction(c0 - 86400000); m = monthStartAfterConj(c0, lat, lon); }
+    const c1 = conjunctionNear(c0 + 29.530589 * 86400000);
+    const n = monthStartAfterConj(c1, lat, lon);
+    // days = number of sunsets from start to next start
+    const sunsets = [m.start]; let t = m.start;
+    while (true) { t = sunsetAfter(t + 3600000, lat, lon); if (t >= n.start - 3600000) break; sunsets.push(t); if (sunsets.length > 31) break; }
+    // Normally 29 or 30 days. Near the poles a gap can reach 28 or 31: the reading still ends with the month.
+    const length = Math.max(28, Math.min(30, sunsets.length));
+    if (sunsets.length > 30) sunsets.length = 30;
+    let day = 0; for (let i = 0; i < sunsets.length; i++) if (sunsets[i] <= now) day = i;
+    const dayStart = sunsets[day], dayEnd = sunsets[day + 1] || n.start;
+    return { conj: c0, nextConj: c1, start: m.start, nextStart: n.start, startCrescent: m.crescent, nextCrescent: n.crescent,
+             length, day: day + 1, dayStart, dayEnd, frac: Math.max(0, Math.min(1, (now - dayStart) / (dayEnd - dayStart))) };
+  }
+
+  return { POLAR, sunAt, moonAt, sunEcl, moonEcl, phaseAngle, illum, conjunctionNear, prevConjunction, sunsetAfter, sunsetBefore, crescent, monthStartAfterConj, lunarMonth, jd, msFromJd };
+})();
+if (typeof module !== 'undefined') module.exports = Astro;
+
+// Manazil reading clock: maps a lunar day + fraction to an ayah.
+const Clock = (() => {
+  // Hosein, The Qur'an and the Moon (2020), ch.4: whole-surah daily portions.
+  const HOSEIN = [[2,2],[3,3],[4,4],[5,5],[6,6],[7,7],[8,9],[10,11],[12,13],[14,15],[16,16],[17,18],[19,20],[21,22],[23,24],
+    [25,26],[27,29],[30,33],[34,37],[38,40],[41,44],[45,49],[50,54],[55,58],[59,68],[69,74],[75,79],[80,88],[89,97],[98,114]];
+  let M = null, first = [];
+  function init(meta) { M = meta; first = []; let i = 0; for (const s of M.surahs) { first.push(i); i += s[3]; } }
+  const idx = (s, a) => first[s - 1] + a - 1;
+  function portionAyahs(system, p) { // p = 1..30, returns array of global ayah indexes
+    const out = [];
+    if (system === 'juz') {
+      const a = idx(...M.juz[p - 1]), b = p < 30 ? idx(...M.juz[p]) : 6236;
+      for (let k = a; k < b; k++) out.push(k);
+      return out;
+    }
+    if (true) { for (let k = 0; k < 7; k++) out.push(k); } // al-Fatiha opens every day
+    const [s1, s2] = HOSEIN[p - 1];
+    for (let s = s1; s <= s2; s++) for (let a = 1; a <= M.surahs[s - 1][3]; a++) out.push(idx(s, a));
+    return out;
+  }
+  function dayAyahs(system, day, length) { // the last day of a short month gathers the remaining portions
+    let out = portionAyahs(system, Math.min(day, 30));
+    if (day === length) for (let p = day + 1; p <= 30; p++) out = out.concat(portionAyahs(system, p).filter(k => system === 'juz' || k > 6));
+    return out;
+  }
+  function locate(system, day, length, frac) {
+    const list = dayAyahs(system, day, length);
+    const total = list.reduce((t, k) => t + M.words[k], 0);
+    const target = frac * total; let acc = 0, pos = 0;
+    for (; pos < list.length; pos++) { acc += M.words[list[pos]]; if (acc > target) break; }
+    pos = Math.min(pos, list.length - 1);
+    return { k: list[pos], pos, count: list.length, list };
+  }
+  function ref(k) { let s = 0; while (s < 113 && first[s + 1] <= k) s++; return { s: s + 1, a: k - first[s] + 1 }; }
+  return { init, locate, ref, dayAyahs, HOSEIN, idx };
+})();
+if (typeof module !== 'undefined') module.exports = Clock;
+
+const TZ={"Europe/Andorra":[42.5,1.517,"AD"],"Asia/Dubai":[25.3,55.3,"AE"],"Asia/Kabul":[34.517,69.2,"AF"],"America/Antigua":[17.05,-61.8,"AG"],"America/Anguilla":[18.2,-63.067,"AI"],"Europe/Tirane":[41.333,19.833,"AL"],"Asia/Yerevan":[40.183,44.5,"AM"],"Africa/Luanda":[-8.8,13.233,"AO"],"Antarctica/McMurdo":[-77.833,166.6,"AQ"],"Antarctica/Casey":[-66.283,110.517,"AQ"],"Antarctica/Davis":[-68.583,77.967,"AQ"],"Antarctica/DumontDUrville":[-66.667,140.017,"AQ"],"Antarctica/Mawson":[-67.6,62.883,"AQ"],"Antarctica/Palmer":[-64.8,-64.1,"AQ"],"Antarctica/Rothera":[-67.567,-68.133,"AQ"],"Antarctica/Syowa":[-69.006,39.59,"AQ"],"Antarctica/Troll":[-72.011,2.535,"AQ"],"Antarctica/Vostok":[-78.4,106.9,"AQ"],"America/Argentina/Buenos_Aires":[-34.6,-58.45,"AR"],"America/Argentina/Cordoba":[-31.4,-64.183,"AR"],"America/Argentina/Salta":[-24.783,-65.417,"AR"],"America/Argentina/Jujuy":[-24.183,-65.3,"AR"],"America/Argentina/Tucuman":[-26.817,-65.217,"AR"],"America/Argentina/Catamarca":[-28.467,-65.783,"AR"],"America/Argentina/La_Rioja":[-29.433,-66.85,"AR"],"America/Argentina/San_Juan":[-31.533,-68.517,"AR"],"America/Argentina/Mendoza":[-32.883,-68.817,"AR"],"America/Argentina/San_Luis":[-33.317,-66.35,"AR"],"America/Argentina/Rio_Gallegos":[-51.633,-69.217,"AR"],"America/Argentina/Ushuaia":[-54.8,-68.3,"AR"],"Pacific/Pago_Pago":[-14.267,-170.7,"AS"],"Europe/Vienna":[48.217,16.333,"AT"],"Australia/Lord_Howe":[-31.55,159.083,"AU"],"Antarctica/Macquarie":[-54.5,158.95,"AU"],"Australia/Hobart":[-42.883,147.317,"AU"],"Australia/Melbourne":[-37.817,144.967,"AU"],"Australia/Sydney":[-33.867,151.217,"AU"],"Australia/Broken_Hill":[-31.95,141.45,"AU"],"Australia/Brisbane":[-27.467,153.033,"AU"],"Australia/Lindeman":[-20.267,149.0,"AU"],"Australia/Adelaide":[-34.917,138.583,"AU"],"Australia/Darwin":[-12.467,130.833,"AU"],"Australia/Perth":[-31.95,115.85,"AU"],"Australia/Eucla":[-31.717,128.867,"AU"],"America/Aruba":[12.5,-69.967,"AW"],"Europe/Mariehamn":[60.1,19.95,"AX"],"Asia/Baku":[40.383,49.85,"AZ"],"Europe/Sarajevo":[43.867,18.417,"BA"],"America/Barbados":[13.1,-59.617,"BB"],"Asia/Dhaka":[23.717,90.417,"BD"],"Europe/Brussels":[50.833,4.333,"BE"],"Africa/Ouagadougou":[12.367,-1.517,"BF"],"Europe/Sofia":[42.683,23.317,"BG"],"Asia/Bahrain":[26.383,50.583,"BH"],"Africa/Bujumbura":[-3.383,29.367,"BI"],"Africa/Porto-Novo":[6.483,2.617,"BJ"],"America/St_Barthelemy":[17.883,-62.85,"BL"],"Atlantic/Bermuda":[32.283,-64.767,"BM"],"Asia/Brunei":[4.933,114.917,"BN"],"America/La_Paz":[-16.5,-68.15,"BO"],"America/Kralendijk":[12.151,-68.277,"BQ"],"America/Noronha":[-3.85,-32.417,"BR"],"America/Belem":[-1.45,-48.483,"BR"],"America/Fortaleza":[-3.717,-38.5,"BR"],"America/Recife":[-8.05,-34.9,"BR"],"America/Araguaina":[-7.2,-48.2,"BR"],"America/Maceio":[-9.667,-35.717,"BR"],"America/Bahia":[-12.983,-38.517,"BR"],"America/Sao_Paulo":[-23.533,-46.617,"BR"],"America/Campo_Grande":[-20.45,-54.617,"BR"],"America/Cuiaba":[-15.583,-56.083,"BR"],"America/Santarem":[-2.433,-54.867,"BR"],"America/Porto_Velho":[-8.767,-63.9,"BR"],"America/Boa_Vista":[2.817,-60.667,"BR"],"America/Manaus":[-3.133,-60.017,"BR"],"America/Eirunepe":[-6.667,-69.867,"BR"],"America/Rio_Branco":[-9.967,-67.8,"BR"],"America/Nassau":[25.083,-77.35,"BS"],"Asia/Thimphu":[27.467,89.65,"BT"],"Africa/Gaborone":[-24.65,25.917,"BW"],"Europe/Minsk":[53.9,27.567,"BY"],"America/Belize":[17.5,-88.2,"BZ"],"America/St_Johns":[47.567,-52.717,"CA"],"America/Halifax":[44.65,-63.6,"CA"],"America/Glace_Bay":[46.2,-59.95,"CA"],"America/Moncton":[46.1,-64.783,"CA"],"America/Goose_Bay":[53.333,-60.417,"CA"],"America/Blanc-Sablon":[51.417,-57.117,"CA"],"America/Toronto":[43.65,-79.383,"CA"],"America/Iqaluit":[63.733,-68.467,"CA"],"America/Atikokan":[48.759,-91.622,"CA"],"America/Winnipeg":[49.883,-97.15,"CA"],"America/Resolute":[74.696,-94.829,"CA"],"America/Rankin_Inlet":[62.817,-92.083,"CA"],"America/Regina":[50.4,-104.65,"CA"],"America/Swift_Current":[50.283,-107.833,"CA"],"America/Edmonton":[53.55,-113.467,"CA"],"America/Cambridge_Bay":[69.114,-105.053,"CA"],"America/Inuvik":[68.35,-133.717,"CA"],"America/Vancouver":[49.267,-123.117,"CA"],"America/Creston":[49.1,-116.517,"CA"],"America/Dawson_Creek":[55.767,-120.233,"CA"],"America/Fort_Nelson":[58.8,-122.7,"CA"],"America/Whitehorse":[60.717,-135.05,"CA"],"America/Dawson":[64.067,-139.417,"CA"],"Indian/Cocos":[-12.167,96.917,"CC"],"Africa/Kinshasa":[-4.3,15.3,"CD"],"Africa/Lubumbashi":[-11.667,27.467,"CD"],"Africa/Bangui":[4.367,18.583,"CF"],"Africa/Brazzaville":[-4.267,15.283,"CG"],"Europe/Zurich":[47.383,8.533,"CH"],"Africa/Abidjan":[5.317,-4.033,"CI"],"Pacific/Rarotonga":[-21.233,-159.767,"CK"],"America/Santiago":[-33.45,-70.667,"CL"],"America/Coyhaique":[-45.567,-72.067,"CL"],"America/Punta_Arenas":[-53.15,-70.917,"CL"],"Pacific/Easter":[-27.15,-109.433,"CL"],"Africa/Douala":[4.05,9.7,"CM"],"Asia/Shanghai":[31.233,121.467,"CN"],"Asia/Urumqi":[43.8,87.583,"CN"],"America/Bogota":[4.6,-74.083,"CO"],"America/Costa_Rica":[9.933,-84.083,"CR"],"America/Havana":[23.133,-82.367,"CU"],"Atlantic/Cape_Verde":[14.917,-23.517,"CV"],"America/Curacao":[12.183,-69.0,"CW"],"Indian/Christmas":[-10.417,105.717,"CX"],"Asia/Nicosia":[35.167,33.367,"CY"],"Asia/Famagusta":[35.117,33.95,"CY"],"Europe/Prague":[50.083,14.433,"CZ"],"Europe/Berlin":[52.5,13.367,"DE"],"Europe/Busingen":[47.7,8.683,"DE"],"Africa/Djibouti":[11.6,43.15,"DJ"],"Europe/Copenhagen":[55.667,12.583,"DK"],"America/Dominica":[15.3,-61.4,"DM"],"America/Santo_Domingo":[18.467,-69.9,"DO"],"Africa/Algiers":[36.783,3.05,"DZ"],"America/Guayaquil":[-2.167,-79.833,"EC"],"Pacific/Galapagos":[-0.9,-89.6,"EC"],"Europe/Tallinn":[59.417,24.75,"EE"],"Africa/Cairo":[30.05,31.25,"EG"],"Africa/El_Aaiun":[27.15,-13.2,"EH"],"Africa/Asmara":[15.333,38.883,"ER"],"Europe/Madrid":[40.4,-3.683,"ES"],"Africa/Ceuta":[35.883,-5.317,"ES"],"Atlantic/Canary":[28.1,-15.4,"ES"],"Africa/Addis_Ababa":[9.033,38.7,"ET"],"Europe/Helsinki":[60.167,24.967,"FI"],"Pacific/Fiji":[-18.133,178.417,"FJ"],"Atlantic/Stanley":[-51.7,-57.85,"FK"],"Pacific/Chuuk":[7.417,151.783,"FM"],"Pacific/Pohnpei":[6.967,158.217,"FM"],"Pacific/Kosrae":[5.317,162.983,"FM"],"Atlantic/Faroe":[62.017,-6.767,"FO"],"Europe/Paris":[48.867,2.333,"FR"],"Africa/Libreville":[0.383,9.45,"GA"],"Europe/London":[51.508,-0.125,"GB"],"America/Grenada":[12.05,-61.75,"GD"],"Asia/Tbilisi":[41.717,44.817,"GE"],"America/Cayenne":[4.933,-52.333,"GF"],"Europe/Guernsey":[49.455,-2.536,"GG"],"Africa/Accra":[5.55,-0.217,"GH"],"Europe/Gibraltar":[36.133,-5.35,"GI"],"America/Nuuk":[64.183,-51.733,"GL"],"America/Danmarkshavn":[76.767,-18.667,"GL"],"America/Scoresbysund":[70.483,-21.967,"GL"],"America/Thule":[76.567,-68.783,"GL"],"Africa/Banjul":[13.467,-16.65,"GM"],"Africa/Conakry":[9.517,-13.717,"GN"],"America/Guadeloupe":[16.233,-61.533,"GP"],"Africa/Malabo":[3.75,8.783,"GQ"],"Europe/Athens":[37.967,23.717,"GR"],"Atlantic/South_Georgia":[-54.267,-36.533,"GS"],"America/Guatemala":[14.633,-90.517,"GT"],"Pacific/Guam":[13.467,144.75,"GU"],"Africa/Bissau":[11.85,-15.583,"GW"],"America/Guyana":[6.8,-58.167,"GY"],"Asia/Hong_Kong":[22.283,114.15,"HK"],"America/Tegucigalpa":[14.1,-87.217,"HN"],"Europe/Zagreb":[45.8,15.967,"HR"],"America/Port-au-Prince":[18.533,-72.333,"HT"],"Europe/Budapest":[47.5,19.083,"HU"],"Asia/Jakarta":[-6.167,106.8,"ID"],"Asia/Pontianak":[-0.033,109.333,"ID"],"Asia/Makassar":[-5.117,119.4,"ID"],"Asia/Jayapura":[-2.533,140.7,"ID"],"Europe/Dublin":[53.333,-6.25,"IE"],"Asia/Jerusalem":[31.781,35.224,"IL"],"Europe/Isle_of_Man":[54.15,-4.467,"IM"],"Asia/Kolkata":[22.533,88.367,"IN"],"Indian/Chagos":[-7.333,72.417,"IO"],"Asia/Baghdad":[33.35,44.417,"IQ"],"Asia/Tehran":[35.667,51.433,"IR"],"Atlantic/Reykjavik":[64.15,-21.85,"IS"],"Europe/Rome":[41.9,12.483,"IT"],"Europe/Jersey":[49.184,-2.107,"JE"],"America/Jamaica":[17.968,-76.793,"JM"],"Asia/Amman":[31.95,35.933,"JO"],"Asia/Tokyo":[35.654,139.745,"JP"],"Africa/Nairobi":[-1.283,36.817,"KE"],"Asia/Bishkek":[42.9,74.6,"KG"],"Asia/Phnom_Penh":[11.55,104.917,"KH"],"Pacific/Tarawa":[1.417,173.0,"KI"],"Pacific/Kanton":[-2.783,-171.717,"KI"],"Pacific/Kiritimati":[1.867,-157.333,"KI"],"Indian/Comoro":[-11.683,43.267,"KM"],"America/St_Kitts":[17.3,-62.717,"KN"],"Asia/Pyongyang":[39.017,125.75,"KP"],"Asia/Seoul":[37.55,126.967,"KR"],"Asia/Kuwait":[29.333,47.983,"KW"],"America/Cayman":[19.3,-81.383,"KY"],"Asia/Almaty":[43.25,76.95,"KZ"],"Asia/Qyzylorda":[44.8,65.467,"KZ"],"Asia/Qostanay":[53.2,63.617,"KZ"],"Asia/Aqtobe":[50.283,57.167,"KZ"],"Asia/Aqtau":[44.517,50.267,"KZ"],"Asia/Atyrau":[47.117,51.933,"KZ"],"Asia/Oral":[51.217,51.35,"KZ"],"Asia/Vientiane":[17.967,102.6,"LA"],"Asia/Beirut":[33.883,35.5,"LB"],"America/St_Lucia":[14.017,-61.0,"LC"],"Europe/Vaduz":[47.15,9.517,"LI"],"Asia/Colombo":[6.933,79.85,"LK"],"Africa/Monrovia":[6.3,-10.783,"LR"],"Africa/Maseru":[-29.467,27.5,"LS"],"Europe/Vilnius":[54.683,25.317,"LT"],"Europe/Luxembourg":[49.6,6.15,"LU"],"Europe/Riga":[56.95,24.1,"LV"],"Africa/Tripoli":[32.9,13.183,"LY"],"Africa/Casablanca":[33.65,-7.583,"MA"],"Europe/Monaco":[43.7,7.383,"MC"],"Europe/Chisinau":[47.0,28.833,"MD"],"Europe/Podgorica":[42.433,19.267,"ME"],"America/Marigot":[18.067,-63.083,"MF"],"Indian/Antananarivo":[-18.917,47.517,"MG"],"Pacific/Majuro":[7.15,171.2,"MH"],"Pacific/Kwajalein":[9.083,167.333,"MH"],"Europe/Skopje":[41.983,21.433,"MK"],"Africa/Bamako":[12.65,-8.0,"ML"],"Asia/Yangon":[16.783,96.167,"MM"],"Asia/Ulaanbaatar":[47.917,106.883,"MN"],"Asia/Hovd":[48.017,91.65,"MN"],"Asia/Macau":[22.197,113.542,"MO"],"Pacific/Saipan":[15.2,145.75,"MP"],"America/Martinique":[14.6,-61.083,"MQ"],"Africa/Nouakchott":[18.1,-15.95,"MR"],"America/Montserrat":[16.717,-62.217,"MS"],"Europe/Malta":[35.9,14.517,"MT"],"Indian/Mauritius":[-20.167,57.5,"MU"],"Indian/Maldives":[4.167,73.5,"MV"],"Africa/Blantyre":[-15.783,35.0,"MW"],"America/Mexico_City":[19.4,-99.15,"MX"],"America/Cancun":[21.083,-86.767,"MX"],"America/Merida":[20.967,-89.617,"MX"],"America/Monterrey":[25.667,-100.317,"MX"],"America/Matamoros":[25.833,-97.5,"MX"],"America/Chihuahua":[28.633,-106.083,"MX"],"America/Ciudad_Juarez":[31.733,-106.483,"MX"],"America/Ojinaga":[29.567,-104.417,"MX"],"America/Mazatlan":[23.217,-106.417,"MX"],"America/Bahia_Banderas":[20.8,-105.25,"MX"],"America/Hermosillo":[29.067,-110.967,"MX"],"America/Tijuana":[32.533,-117.017,"MX"],"Asia/Kuala_Lumpur":[3.167,101.7,"MY"],"Asia/Kuching":[1.55,110.333,"MY"],"Africa/Maputo":[-25.967,32.583,"MZ"],"Africa/Windhoek":[-22.567,17.1,"NA"],"Pacific/Noumea":[-22.267,166.45,"NC"],"Africa/Niamey":[13.517,2.117,"NE"],"Pacific/Norfolk":[-29.05,167.967,"NF"],"Africa/Lagos":[6.45,3.4,"NG"],"America/Managua":[12.15,-86.283,"NI"],"Europe/Amsterdam":[52.367,4.9,"NL"],"Europe/Oslo":[59.917,10.75,"NO"],"Asia/Kathmandu":[27.717,85.317,"NP"],"Pacific/Nauru":[-0.517,166.917,"NR"],"Pacific/Niue":[-19.017,-169.917,"NU"],"Pacific/Auckland":[-36.867,174.767,"NZ"],"Pacific/Chatham":[-43.95,-176.55,"NZ"],"Asia/Muscat":[23.6,58.583,"OM"],"America/Panama":[8.967,-79.533,"PA"],"America/Lima":[-12.05,-77.05,"PE"],"Pacific/Tahiti":[-17.533,-149.567,"PF"],"Pacific/Marquesas":[-9.0,-139.5,"PF"],"Pacific/Gambier":[-23.133,-134.95,"PF"],"Pacific/Port_Moresby":[-9.5,147.167,"PG"],"Pacific/Bougainville":[-6.217,155.567,"PG"],"Asia/Manila":[14.587,120.968,"PH"],"Asia/Karachi":[24.867,67.05,"PK"],"Europe/Warsaw":[52.25,21.0,"PL"],"America/Miquelon":[47.05,-56.333,"PM"],"Pacific/Pitcairn":[-25.067,-130.083,"PN"],"America/Puerto_Rico":[18.468,-66.106,"PR"],"Asia/Gaza":[31.5,34.467,"PS"],"Asia/Hebron":[31.533,35.095,"PS"],"Europe/Lisbon":[38.717,-9.133,"PT"],"Atlantic/Madeira":[32.633,-16.9,"PT"],"Atlantic/Azores":[37.733,-25.667,"PT"],"Pacific/Palau":[7.333,134.483,"PW"],"America/Asuncion":[-25.267,-57.667,"PY"],"Asia/Qatar":[25.283,51.533,"QA"],"Indian/Reunion":[-20.867,55.467,"RE"],"Europe/Bucharest":[44.433,26.1,"RO"],"Europe/Belgrade":[44.833,20.5,"RS"],"Europe/Kaliningrad":[54.717,20.5,"RU"],"Europe/Moscow":[55.756,37.618,"RU"],"Europe/Simferopol":[44.95,34.1,"UA"],"Europe/Kirov":[58.6,49.65,"RU"],"Europe/Volgograd":[48.733,44.417,"RU"],"Europe/Astrakhan":[46.35,48.05,"RU"],"Europe/Saratov":[51.567,46.033,"RU"],"Europe/Ulyanovsk":[54.333,48.4,"RU"],"Europe/Samara":[53.2,50.15,"RU"],"Asia/Yekaterinburg":[56.85,60.6,"RU"],"Asia/Omsk":[55.0,73.4,"RU"],"Asia/Novosibirsk":[55.033,82.917,"RU"],"Asia/Barnaul":[53.367,83.75,"RU"],"Asia/Tomsk":[56.5,84.967,"RU"],"Asia/Novokuznetsk":[53.75,87.117,"RU"],"Asia/Krasnoyarsk":[56.017,92.833,"RU"],"Asia/Irkutsk":[52.267,104.333,"RU"],"Asia/Chita":[52.05,113.467,"RU"],"Asia/Yakutsk":[62.0,129.667,"RU"],"Asia/Khandyga":[62.656,135.554,"RU"],"Asia/Vladivostok":[43.167,131.933,"RU"],"Asia/Ust-Nera":[64.56,143.227,"RU"],"Asia/Magadan":[59.567,150.8,"RU"],"Asia/Sakhalin":[46.967,142.7,"RU"],"Asia/Srednekolymsk":[67.467,153.717,"RU"],"Asia/Kamchatka":[53.017,158.65,"RU"],"Asia/Anadyr":[64.75,177.483,"RU"],"Africa/Kigali":[-1.95,30.067,"RW"],"Asia/Riyadh":[24.633,46.717,"SA"],"Pacific/Guadalcanal":[-9.533,160.2,"SB"],"Indian/Mahe":[-4.667,55.467,"SC"],"Africa/Khartoum":[15.6,32.533,"SD"],"Europe/Stockholm":[59.333,18.05,"SE"],"Asia/Singapore":[1.283,103.85,"SG"],"Atlantic/St_Helena":[-15.917,-5.7,"SH"],"Europe/Ljubljana":[46.05,14.517,"SI"],"Arctic/Longyearbyen":[78.0,16.0,"SJ"],"Europe/Bratislava":[48.15,17.117,"SK"],"Africa/Freetown":[8.5,-13.25,"SL"],"Europe/San_Marino":[43.917,12.467,"SM"],"Africa/Dakar":[14.667,-17.433,"SN"],"Africa/Mogadishu":[2.067,45.367,"SO"],"America/Paramaribo":[5.833,-55.167,"SR"],"Africa/Juba":[4.85,31.617,"SS"],"Africa/Sao_Tome":[0.333,6.733,"ST"],"America/El_Salvador":[13.7,-89.2,"SV"],"America/Lower_Princes":[18.051,-63.047,"SX"],"Asia/Damascus":[33.5,36.3,"SY"],"Africa/Mbabane":[-26.3,31.1,"SZ"],"America/Grand_Turk":[21.467,-71.133,"TC"],"Africa/Ndjamena":[12.117,15.05,"TD"],"Indian/Kerguelen":[-49.353,70.218,"TF"],"Africa/Lome":[6.133,1.217,"TG"],"Asia/Bangkok":[13.75,100.517,"TH"],"Asia/Dushanbe":[38.583,68.8,"TJ"],"Pacific/Fakaofo":[-9.367,-171.233,"TK"],"Asia/Dili":[-8.55,125.583,"TL"],"Asia/Ashgabat":[37.95,58.383,"TM"],"Africa/Tunis":[36.8,10.183,"TN"],"Pacific/Tongatapu":[-21.133,-175.2,"TO"],"Europe/Istanbul":[41.017,28.967,"TR"],"America/Port_of_Spain":[10.65,-61.517,"TT"],"Pacific/Funafuti":[-8.517,179.217,"TV"],"Asia/Taipei":[25.05,121.5,"TW"],"Africa/Dar_es_Salaam":[-6.8,39.283,"TZ"],"Europe/Kyiv":[50.433,30.517,"UA"],"Africa/Kampala":[0.317,32.417,"UG"],"Pacific/Midway":[28.217,-177.367,"UM"],"Pacific/Wake":[19.283,166.617,"UM"],"America/New_York":[40.714,-74.006,"US"],"America/Detroit":[42.331,-83.046,"US"],"America/Kentucky/Louisville":[38.254,-85.759,"US"],"America/Kentucky/Monticello":[36.83,-84.849,"US"],"America/Indiana/Indianapolis":[39.768,-86.158,"US"],"America/Indiana/Vincennes":[38.677,-87.529,"US"],"America/Indiana/Winamac":[41.051,-86.603,"US"],"America/Indiana/Marengo":[38.376,-86.345,"US"],"America/Indiana/Petersburg":[38.492,-87.279,"US"],"America/Indiana/Vevay":[38.748,-85.067,"US"],"America/Chicago":[41.85,-87.65,"US"],"America/Indiana/Tell_City":[37.953,-86.761,"US"],"America/Indiana/Knox":[41.296,-86.625,"US"],"America/Menominee":[45.108,-87.614,"US"],"America/North_Dakota/Center":[47.116,-101.299,"US"],"America/North_Dakota/New_Salem":[46.845,-101.411,"US"],"America/North_Dakota/Beulah":[47.264,-101.778,"US"],"America/Denver":[39.739,-104.984,"US"],"America/Boise":[43.614,-116.203,"US"],"America/Phoenix":[33.448,-112.073,"US"],"America/Los_Angeles":[34.052,-118.243,"US"],"America/Anchorage":[61.218,-149.9,"US"],"America/Juneau":[58.302,-134.42,"US"],"America/Sitka":[57.176,-135.302,"US"],"America/Metlakatla":[55.127,-131.576,"US"],"America/Yakutat":[59.547,-139.727,"US"],"America/Nome":[64.501,-165.406,"US"],"America/Adak":[51.88,-176.658,"US"],"Pacific/Honolulu":[21.307,-157.858,"US"],"America/Montevideo":[-34.909,-56.213,"UY"],"Asia/Samarkand":[39.667,66.8,"UZ"],"Asia/Tashkent":[41.333,69.3,"UZ"],"Europe/Vatican":[41.902,12.453,"VA"],"America/St_Vincent":[13.15,-61.233,"VC"],"America/Caracas":[10.5,-66.933,"VE"],"America/Tortola":[18.45,-64.617,"VG"],"America/St_Thomas":[18.35,-64.933,"VI"],"Asia/Ho_Chi_Minh":[10.75,106.667,"VN"],"Pacific/Efate":[-17.667,168.417,"VU"],"Pacific/Wallis":[-13.3,-176.167,"WF"],"Pacific/Apia":[-13.833,-171.733,"WS"],"Asia/Aden":[12.75,45.2,"YE"],"Indian/Mayotte":[-12.783,45.233,"YT"],"Africa/Johannesburg":[-26.25,28.0,"ZA"],"Africa/Lusaka":[-15.417,28.283,"ZM"],"Africa/Harare":[-17.833,31.05,"ZW"]};
+{
+const $ = id => document.getElementById(id);
+const store = { get(k, d) { try { const v = localStorage.getItem('manazil.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('manazil.' + k, JSON.stringify(v)); } catch (e) {} } };
+
+const CITIES = [["Mecca",21.4225,39.8262],["Medina",24.4686,39.6142],["Jerusalem",31.7683,35.2137],["Cairo",30.0444,31.2357],["Istanbul",41.0082,28.9784],["Konya",37.8746,32.4932],["Damascus",33.5138,36.2765],["Baghdad",33.3152,44.3661],["Najaf",32.028,44.3419],["Karbala",32.6149,44.0249],["Tehran",35.6892,51.389],["Mashhad",36.2605,59.6168],["Qom",34.6416,50.8746],["Isfahan",32.6546,51.668],["Shiraz",29.5918,52.5837],["Kabul",34.5553,69.2075],["Herat",34.3529,62.204],["Mazar-i-Sharif",36.709,67.11],["Samarkand",39.6542,66.9597],["Bukhara",39.7681,64.4556],["Tashkent",41.2995,69.2401],["Almaty",43.2389,76.8897],["Baku",40.4093,49.8671],["Karachi",24.8607,67.0011],["Lahore",31.5204,74.3587],["Islamabad",33.6844,73.0479],["Peshawar",34.0151,71.5249],["Multan",30.1575,71.5249],["Delhi",28.6139,77.209],["Ajmer",26.4499,74.6399],["Mumbai",19.076,72.8777],["Hyderabad (India)",17.385,78.4867],["Lucknow",26.8467,80.9462],["Varanasi",25.3176,82.9739],["Kolkata",22.5726,88.3639],["Srinagar",34.0837,74.7973],["Chennai",13.0827,80.2707],["Bengaluru",12.9716,77.5946],["Thiruvananthapuram",8.5241,76.9366],["Dhaka",23.8103,90.4125],["Chittagong",22.3569,91.7832],["Sylhet",24.8949,91.8687],["Kushtia",23.9013,89.1204],["Kathmandu",27.7172,85.324],["Colombo",6.9271,79.8612],["Male",4.1755,73.5093],["Yangon",16.8409,96.1735],["Bangkok",13.7563,100.5018],["Kuala Lumpur",3.139,101.6869],["Singapore",1.3521,103.8198],["Jakarta",-6.2088,106.8456],["Yogyakarta",-7.7956,110.3695],["Surabaya",-7.2575,112.7521],["Banda Aceh",5.5483,95.3238],["Makassar",-5.1477,119.4327],["Manila",14.5995,120.9842],["Marawi",8.0034,124.2839],["Beijing",39.9042,116.4074],["Xi'an",34.3416,108.9398],["Kashgar",39.4677,75.9938],["Hong Kong",22.3193,114.1694],["Tokyo",35.6762,139.6503],["Seoul",37.5665,126.978],["Sydney",-33.8688,151.2093],["Melbourne",-37.8136,144.9631],["Auckland",-36.8485,174.7633],["Riyadh",24.7136,46.6753],["Jeddah",21.4858,39.1925],["Dubai",25.2048,55.2708],["Abu Dhabi",24.4539,54.3773],["Doha",25.2854,51.531],["Kuwait City",29.3759,47.9774],["Manama",26.2285,50.586],["Muscat",23.588,58.3829],["Sanaa",15.3694,44.191],["Tarim",16.0546,49.0024],["Amman",31.9454,35.9284],["Beirut",33.8938,35.5018],["Gaza",31.5017,34.4668],["Aleppo",36.2021,37.1343],["Mosul",36.34,43.13],["Erbil",36.1911,44.0092],["Ankara",39.9334,32.8597],["Sarajevo",43.8563,18.4131],["Tirana",41.3275,19.8187],["Pristina",42.6629,21.1655],["Tunis",36.8065,10.1815],["Kairouan",35.6781,10.0963],["Algiers",36.7538,3.0588],["Tlemcen",34.8828,-1.3167],["Fez",34.0181,-5.0078],["Marrakesh",31.6295,-7.9811],["Rabat",34.0209,-6.8416],["Casablanca",33.5731,-7.5898],["Tripoli",32.8872,13.1913],["Khartoum",15.5007,32.5599],["Omdurman",15.6445,32.4777],["Addis Ababa",9.03,38.74],["Harar",9.3126,42.1227],["Mogadishu",2.0469,45.3182],["Nairobi",-1.2921,36.8219],["Mombasa",-4.0435,39.6682],["Lamu",-2.2717,40.902],["Zanzibar",-6.1659,39.2026],["Dar es Salaam",-6.7924,39.2083],["Kampala",0.3476,32.5825],["Kano",12.0022,8.592],["Sokoto",13.0059,5.2476],["Lagos",6.5244,3.3792],["Abuja",9.0765,7.3986],["Timbuktu",16.7666,-3.0026],["Bamako",12.6392,-8.0029],["Dakar",14.7167,-17.4677],["Touba",14.85,-15.8833],["Nouakchott",18.0735,-15.9582],["Conakry",9.6412,-13.5784],["Accra",5.6037,-0.187],["Johannesburg",-26.2041,28.0473],["Cape Town",-33.9249,18.4241],["Durban",-29.8587,31.0218],["London",51.5074,-0.1278],["Birmingham",52.4862,-1.8904],["Manchester",53.4808,-2.2426],["Bradford",53.795,-1.7594],["Glasgow",55.8642,-4.2518],["Dublin",53.3498,-6.2603],["Paris",48.8566,2.3522],["Marseille",43.2965,5.3698],["Brussels",50.8503,4.3517],["Amsterdam",52.3676,4.9041],["Berlin",52.52,13.405],["Cologne",50.9375,6.9603],["Vienna",48.2082,16.3738],["Stockholm",59.3293,18.0686],["Oslo",59.9139,10.7522],["Copenhagen",55.6761,12.5683],["Madrid",40.4168,-3.7038],["Granada",37.1773,-3.5986],["Córdoba",37.8882,-4.7794],["Seville",37.3891,-5.9845],["Lisbon",38.7223,-9.1393],["Rome",41.9028,12.4964],["Moscow",55.7558,37.6173],["Kazan",55.7887,49.1221],["Grozny",43.3178,45.6949],["New York",40.7128,-74.006],["Atlanta",33.749,-84.388],["Lilburn",33.8901,-84.143],["Washington DC",38.9072,-77.0369],["Philadelphia",39.9526,-75.1652],["Boston",42.3601,-71.0589],["Chicago",41.8781,-87.6298],["Detroit",42.3314,-83.0458],["Dearborn",42.3223,-83.1763],["Houston",29.7604,-95.3698],["Dallas",32.7767,-96.797],["Los Angeles",34.0522,-118.2437],["San Francisco",37.7749,-122.4194],["Seattle",47.6062,-122.3321],["Miami",25.7617,-80.1918],["Minneapolis",44.9778,-93.265],["Toronto",43.6532,-79.3832],["Montreal",45.5017,-73.5673],["Vancouver",49.2827,-123.1207],["Mexico City",19.4326,-99.1332],["São Paulo",-23.5505,-46.6333],["Buenos Aires",-34.6037,-58.3816],["Georgetown",6.8013,-58.1551],["Port of Spain",10.6596,-61.5019],["Paramaribo",5.852,-55.2038],["Reykjavík",64.1466,-21.9426]];
+
+let meta = null, texts = {}, month = null, override = null, curK = -1;
+const S = { show: store.get('show', ['en']), eng: store.get('eng', 'en.sahih'), extra: store.get('extra', []), sys: store.get('sys', 'hosein'),
+  size: store.get('size', 1), v: store.get('v', { moon: false, stars: false, glow: false, float: true, ref: true }), place: store.get('place', null) };
+const save = () => { for (const k of ['show','eng','extra','sys','size','v','place']) store.set(k, S[k]); };
+const MAIN = [["en","English",null],["ar","العربية","quran-uthmani"],["bn","বাংলা","bn.bengali"],["ur","اردو","ur.jalandhry"],["id","Indonesia","id.indonesian"],["tr","Türkçe","tr.diyanet"]];
+const ENGS = [["en.sahih","Saheeh International"],["en.qarai","Ali Quli Qarai"],["en.pickthall","Pickthall"]];
+const LANGN = {en:'English',ar:'Arabic',bn:'Bangla',ur:'Urdu',id:'Indonesian',tr:'Turkish',fa:'Persian',fr:'French',es:'Spanish',de:'German',ru:'Russian',ms:'Malay',hi:'Hindi',sw:'Swahili',ha:'Hausa',so:'Somali',zh:'Chinese',ta:'Tamil',ml:'Malayalam',bs:'Bosnian',sq:'Albanian',uz:'Uzbek'};
+const mine = {};
+let mineList = store.get('mineList', []);
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+async function load(id) {
+  if (texts[id]) return texts[id];
+  if (mine[id]) return mine[id];
+  texts[id] = typeof REMOTE !== 'undefined' && REMOTE ? await loadRemote(id) : await (await fetch('data/' + id + '.json')).json();
+  return texts[id];
+}
+// Embedded build: text comes from the Tanzil-based alquran.cloud API, cleaned the same way as the bundled files
+async function loadRemote(id) {
+  const r = await fetch('https://api.alquran.cloud/v1/quran/' + id);
+  if (!r.ok) throw new Error('text ' + r.status);
+  const j = await r.json(), out = [];
+  for (const su of j.data.surahs) for (const a of su.ayahs) {
+    let t = String(a.text).replace(/^\uFEFF/, '').trim();
+    if (id === 'quran-uthmani' && a.numberInSurah === 1 && su.number !== 1 && su.number !== 9) {
+      const w = t.split(/\s+/);
+      if (w[0].startsWith('ب') && w[0].includes('سْمِ')) t = w.slice(4).join(' ');
+    }
+    out.push(t);
+  }
+  return out;
+}
+function classFor(id) {
+  if (id === 'quran-uthmani') return 'ar';
+  const e = meta.editions.find(x => x.id === id), lang = e ? e.lang : (mineList.find(m => m.id === id) || {}).lang;
+  if (lang === 'ar') return 'ar';
+  if (lang === 'bn') return 'bn';
+  if (lang === 'ur') return 'ur';
+  if (e && e.rtl) return 'lat rtl';
+  return 'lat';
+}
+function activeIds() {
+  const ids = [];
+  if (S.show.includes('ar')) ids.push('quran-uthmani');
+  if (S.show.includes('en')) ids.push(S.eng);
+  for (const [k, , id] of MAIN) if (k !== 'ar' && k !== 'en' && S.show.includes(k)) ids.push(id);
+  for (const id of S.extra) if (!ids.includes(id)) ids.push(id);
+  return ids.length ? ids : [S.eng];
+}
+
+function placeGuess() {
+  if (S.place) return S.place;
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  const t = TZ[tz];
+  if (t) return { name: tz.split('/').pop().replace(/_/g, ' '), lat: t[0], lon: t[1], from: 'tz' };
+  return { name: 'Mecca', lat: 21.4225, lon: 39.8262, from: 'default' };
+}
+let P = null;
+function setPlace(p, persist) { P = p; month = null; if (persist) { S.place = p; save(); } paintPlace(); tick(true); }
+function paintPlace() {
+  $('place').textContent = P.name + '  ·  ' + P.lat.toFixed(2) + '°, ' + P.lon.toFixed(2) + '°';
+  $('placeNote').textContent = P.from === 'tz' ? 'Guessed from your device\'s time zone. Choose your city for the exact sunset and crescent.' : P.from === 'default' ? 'Showing Mecca until you choose a place.' : 'Your sunset and crescent are calculated for this place.';
+  $('lat').value = P.lat; $('lon').value = P.lon;
+}
+
+const now = () => override || Date.now();
+async function tick(force) {
+  if (!meta || !P) return;
+  const t = now();
+  if (!month || t >= month.dayEnd || t < month.dayStart) month = Astro.lunarMonth(t, P.lat, P.lon);
+  month.frac = Math.max(0, Math.min(0.99999, (t - month.dayStart) / (month.dayEnd - month.dayStart)));
+  const r = Clock.locate(S.sys, month.day, month.length, month.frac);
+  paintFacts(r);
+  drawSky();
+  if (r.k === curK && !force) return;
+  curK = r.k;
+  await render(r);
+}
+async function render(r) {
+  const ids = activeIds(); let parts;
+  try { parts = await Promise.all(ids.map(load)); } catch (e) { parts = []; }
+  const v = $('verse'), { s, a } = Clock.ref(r.k), sur = meta.surahs[s - 1];
+  let h = '';
+  if (a === 1 && s !== 1 && s !== 9 && ids.includes('quran-uthmani')) h += '<p class="bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>';
+  ids.forEach((id, i) => { const tx = parts[i] && parts[i][r.k]; if (tx) h += '<p class="ln ' + classFor(id) + '" lang="' + esc(id.split('.')[0].replace('quran-uthmani','ar')) + '">' + esc(tx) + '</p>'; });
+  v.classList.remove('show');
+  await new Promise(res => setTimeout(res, document.hidden ? 0 : 900));
+  v.innerHTML = h; v.classList.add('show');
+  $('ref').textContent = sur[1] + ' · ' + s + ':' + a + '   ·   ' + sur[0];
+  $('ref').classList.toggle('show', S.v.ref);
+  $('intro').classList.add('gone');
+}
+const fmt = t => new Date(t).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+function paintFacts(r) {
+  const days = Clock.HOSEIN[Math.min(month.day, 30) - 1], c = month.startCrescent, il = Astro.illum(now());
+  const portion = S.sys === 'juz' ? 'Juz ' + month.day + (month.length === 29 && month.day === 29 ? ' and 30' : '')
+    : 'Al-Fātiḥa, then ' + meta.surahs[days[0] - 1][1] + (month.day === month.length && month.length < 30 ? ' to ' + meta.surahs[113][1] : days[1] > days[0] ? ' to ' + meta.surahs[days[1] - 1][1] : '');
+  const rows = [['Lunar day', month.day + ' of ' + month.length + (override ? ' (another moment)' : '')], ['Today\'s portion', portion],
+    ['Through today', Math.round(month.frac * 100) + '% (verse ' + (r.pos + 1) + ' of ' + r.count + ')'],
+    ['Day began', fmt(month.dayStart) + ' (your sunset)'], ['Next sunset', fmt(month.dayEnd)],
+    ['Month began', fmt(month.start) + ', crescent ' + (c.zone === 'A' ? 'visible to the eye' : 'not yet visible; 30-day rule') + ', ' + Math.round(c.age) + ' h old'],
+    ['New moon', fmt(month.nextConj)], ['Next crescent', fmt(month.nextStart)],
+    ...(Math.abs(P.lat) > Astro.POLAR ? [['Far north or south', 'Times use ' + Astro.POLAR + '° latitude']] : []),
+    ['Moon now', Math.round(il.fraction * 100) + '% lit, ' + (il.waxing ? 'waxing' : 'waning')], ['Times shown in', 'your device\'s time zone']];
+  $('facts').innerHTML = rows.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join('');
+}
+
+/* sky: stars, moon, glow */
+const cv = $('sky'), cx = cv.getContext('2d'); let stars = [];
+function sizeSky() { const d = Math.min(2, window.devicePixelRatio || 1); cv.width = innerWidth * d; cv.height = innerHeight * d; cx.setTransform(d, 0, 0, d, 0, 0);
+  let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647; stars = Array.from({ length: Math.round(innerWidth * innerHeight / 5200) }, () => [rnd() * innerWidth, rnd() * innerHeight, rnd() * 1.1 + .2, rnd()]); drawSky(); }
+function drawSky() {
+  const on = S.v.moon || S.v.stars; cv.classList.toggle('on', on); cx.clearRect(0, 0, innerWidth, innerHeight);
+  if (S.v.stars) for (const [x, y, r, a] of stars) { cx.globalAlpha = .25 + a * .5; cx.fillStyle = '#dfe6ec'; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); }
+  cx.globalAlpha = 1;
+  if (S.v.moon && P) {
+    const t = now(), il = Astro.illum(t), R = Math.max(16, Math.min(34, innerWidth * .045)), x = innerWidth - R - 30, y = R + 34;
+    cx.fillStyle = '#14171a'; cx.beginPath(); cx.arc(x, y, R, 0, 7); cx.fill();
+    const k = 1 - 2 * il.fraction; cx.fillStyle = '#e9e3cf'; cx.beginPath();
+    const right = il.waxing === (P.lat >= 0);
+    cx.arc(x, y, R, -Math.PI / 2, Math.PI / 2, !right);
+    cx.ellipse(x, y, Math.abs(k) * R, R, 0, Math.PI / 2, -Math.PI / 2, (k > 0) === right);
+    cx.fill();
+  }
+  const g = $('glow'); g.classList.toggle('on', S.v.glow);
+  if (S.v.glow && P) { const alt = Astro.sunAt(now(), P.lat, P.lon).alt; const a = Math.max(0, Math.min(1, (alt + 18) / 24));
+    g.style.background = 'radial-gradient(120% 70% at 50% 120%, rgba(' + Math.round(40 + 120 * a) + ',' + Math.round(50 + 70 * a) + ',' + Math.round(90 + 40 * a) + ',' + (.18 + .25 * a) + '), transparent 70%)'; }
+}
+
+/* settings UI */
+function chips() {
+  $('langs').innerHTML = MAIN.map(([k, n]) => '<button class="chip" type="button" data-l="' + k + '" aria-pressed="' + S.show.includes(k) + '">' + esc(n) + '</button>').join('');
+  $('engs').innerHTML = ENGS.map(([id, n]) => '<button class="chip" type="button" data-e="' + id + '" aria-pressed="' + (S.eng === id) + '">' + esc(n) + '</button>').join('');
+  $('extra').innerHTML = S.extra.filter(id => meta.editions.some(e => e.id === id)).map(id => { const e = meta.editions.find(x => x.id === id); return '<button class="chip" type="button" data-x="' + id + '" aria-pressed="true">' + esc((LANGN[e.lang] || e.lang) + ' · ' + e.name) + '  ×</button>'; }).join('');
+  $('mine').innerHTML = mineList.map(m => '<button class="chip" type="button" data-m="' + esc(m.id) + '" aria-pressed="' + S.extra.includes(m.id) + '">' + esc(m.name) + '</button>').join('');
+  for (const b of $('sys').children) b.setAttribute('aria-pressed', b.dataset.sys === S.sys);
+}
+function moreOptions() {
+  const used = new Set(['quran-uthmani', ...ENGS.map(e => e[0]), ...MAIN.map(m => m[2])]);
+  const eds = meta.editions.filter(e => !used.has(e.id)).sort((a, b) => (LANGN[a.lang] || a.lang).localeCompare(LANGN[b.lang] || b.lang) || a.name.localeCompare(b.name));
+  $('more').innerHTML = eds.map(e => '<option value="' + e.id + '">' + esc((LANGN[e.lang] || e.lang) + ' · ' + e.name) + '</option>').join('');
+}
+const redraw = () => { save(); chips(); curK = -1; tick(true); };
+$('langs').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; const k = b.dataset.l;
+  S.show = S.show.includes(k) ? S.show.filter(x => x !== k) : [...S.show, k]; if (!S.show.length && !S.extra.length) S.show = [k]; redraw(); });
+$('engs').addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (!b) return; S.eng = b.dataset.e; if (!S.show.includes('en')) S.show.push('en'); redraw(); });
+$('extra').addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; S.extra = S.extra.filter(x => x !== b.dataset.x); redraw(); });
+$('mine').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; const id = b.dataset.m; S.extra = S.extra.includes(id) ? S.extra.filter(x => x !== id) : [...S.extra, id]; redraw(); });
+$('bAdd').addEventListener('click', () => { const id = $('more').value; if (id && !S.extra.includes(id)) { S.extra.push(id); redraw(); } });
+$('sys').addEventListener('click', e => { const b = e.target.closest('[data-sys]'); if (!b) return; S.sys = b.dataset.sys; redraw(); });
+$('size').addEventListener('input', e => { S.size = +e.target.value; document.documentElement.style.setProperty('--size', S.size); save(); });
+for (const [id, key] of [['vMoon','moon'],['vStars','stars'],['vGlow','glow'],['vFloat','float'],['vRef','ref']])
+  $(id).addEventListener('change', e => { S.v[key] = e.target.checked; save(); applyV(); });
+function applyV() { $('verse').classList.toggle('float', S.v.float); $('ref').classList.toggle('show', S.v.ref && curK >= 0); drawSky();
+  $('vMoon').checked = S.v.moon; $('vStars').checked = S.v.stars; $('vGlow').checked = S.v.glow; $('vFloat').checked = S.v.float; $('vRef').checked = S.v.ref; }
+function findCity(q) { q = q.trim().toLowerCase(); if (!q) return null;
+  let c = CITIES.find(x => x[0].toLowerCase() === q) || CITIES.find(x => x[0].toLowerCase().startsWith(q));
+  if (c) return { name: c[0], lat: c[1], lon: c[2], from: 'city' };
+  const z = Object.keys(TZ).find(k => k.split('/').pop().replace(/_/g, ' ').toLowerCase().startsWith(q));
+  return z ? { name: z.split('/').pop().replace(/_/g, ' '), lat: TZ[z][0], lon: TZ[z][1], from: 'city' } : null; }
+$('bCity').addEventListener('click', () => { const p = findCity($('city').value); if (p) { setPlace(p, true); $('city').value = ''; } else $('placeNote').textContent = 'That place is not in the list yet. Try a nearby city, or enter latitude and longitude under Advanced settings.'; });
+$('city').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('bCity').click(); } });
+$('bLL').addEventListener('click', () => { const la = parseFloat($('lat').value), lo = parseFloat($('lon').value);
+  if (Math.abs(la) <= 90 && Math.abs(lo) <= 180) setPlace({ name: 'Your coordinates', lat: la, lon: lo, from: 'll' }, true); });
+$('bWhen').addEventListener('click', () => { const t = Date.parse($('when').value); if (!isNaN(t)) { override = t; month = null; tick(true); } });
+$('bNow').addEventListener('click', () => { override = null; month = null; $('when').value = ''; tick(true); });
+
+$('upFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return; const raw = await f.text(); let arr = null;
+  try { const j = JSON.parse(raw); if (Array.isArray(j)) arr = j.map(String); } catch (err) {}
+  if (!arr) { const lines = raw.split(/\r?\n/).filter(l => l.trim() && !l.startsWith('#'));
+    if (lines.length && lines.every(l => /^\d+\|\d+\|/.test(l))) { arr = new Array(6236).fill(''); for (const l of lines) { const [s, a, ...t] = l.split('|'); const k = Clock.idx(+s, +a); if (k >= 0 && k < 6236) arr[k] = t.join('|'); } }
+    else arr = lines; }
+  const name = $('upName').value.trim() || f.name.replace(/\.[^.]+$/, '');
+  if (!arr || arr.length < 6000) { $('upName').value = ''; alertNote('That file has ' + (arr ? arr.length : 0) + ' verses; 6,236 are needed.'); return; }
+  const id = 'mine.' + Date.now(); mine[id] = arr; mineList.push({ id, name, lang: /[ٹڈڑںے]/.test(arr.slice(0, 50).join(' ')) ? 'ur' : /[؀-ۿ]/.test(arr[0]) ? 'ar' : /[ঀ-৿]/.test(arr[0]) ? 'bn' : 'x' });
+  try { localStorage.setItem('manazil.mine.' + id, JSON.stringify(arr)); } catch (err) {}
+  store.set('mineList', mineList); S.extra.push(id); $('upName').value = ''; e.target.value = ''; redraw();
+});
+function alertNote(t) { const n = document.createElement('p'); n.className = 'note'; n.textContent = t; $('mine').before(n); setTimeout(() => n.remove(), 6000); }
+
+/* full screen, with a quiet mode where the browser refuses */
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+function setFullLabel() { const on = !!fsEl() || document.body.classList.contains('quiet'); $('bFull').textContent = on ? 'Exit full screen' : 'Full screen'; $('bFull').setAttribute('aria-pressed', on); }
+async function toggleFull() {
+  if (fsEl()) { try { await (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} return setFullLabel(); }
+  if (document.body.classList.contains('quiet')) { document.body.classList.remove('quiet'); return setFullLabel(); }
+  const el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+  let ok = false; if (req) { try { await req.call(el); ok = true; } catch (e) {} }
+  document.body.classList.add('quiet'); // in the browser's full screen, or a quiet view where it is refused
+  openSheet(false); setFullLabel();
+}
+$('bFull').addEventListener('click', toggleFull);
+document.addEventListener('fullscreenchange', () => { if (!fsEl()) document.body.classList.remove('quiet'); setFullLabel(); });
+document.addEventListener('webkitfullscreenchange', () => { if (!fsEl()) document.body.classList.remove('quiet'); setFullLabel(); });
+let peekT = 0;
+function peek() { if (!document.body.classList.contains('quiet')) return; document.body.classList.add('peek'); clearTimeout(peekT); peekT = setTimeout(() => document.body.classList.remove('peek'), 3200); }
+for (const ev of ['pointermove', 'pointerdown', 'touchstart', 'keydown']) document.addEventListener(ev, peek, { passive: true });
+document.addEventListener('keydown', e => { if ((e.key === 'f' || e.key === 'F') && !e.target.closest('input,select,textarea')) toggleFull(); });
+
+/* sheet + about */
+function openSheet(o) { $('sheet').classList.toggle('open', o); $('bSet').setAttribute('aria-expanded', o); if (o) $('bClose').focus(); }
+$('bSet').addEventListener('click', () => openSheet(!$('sheet').classList.contains('open')));
+$('bClose').addEventListener('click', () => openSheet(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { openSheet(false); if (document.body.classList.contains('quiet') && !fsEl()) { document.body.classList.remove('quiet'); setFullLabel(); } if (H === '#about') go(''); } });
+const IN_DOC = location.protocol === 'about:';
+let H = location.hash; if (IN_DOC) { try { H = parent.location.hash || ''; } catch (e) {} }
+function go(h) { H = h ? (h[0] === '#' ? h : '#' + h) : ''; if (!IN_DOC && location.hash !== H) { location.hash = H; if (H === '') route(); return; } route(); }
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); go(a.getAttribute('href')); });
+function route() { const a = H === '#about' || H.startsWith('#a-'); $('about').classList.toggle('open', a);
+  if (a) { openSheet(false); const el = H.length > 6 && document.getElementById(H.slice(1)); if (el) el.scrollIntoView(); else $('about').scrollTop = 0; } }
+$('bAbout').addEventListener('click', () => go('#about'));
+$('bAbClose').addEventListener('click', () => go(''));
+$('lAbout').addEventListener('click', () => openSheet(false));
+$('lContact').addEventListener('click', () => openSheet(false));
+addEventListener('hashchange', () => { if (!IN_DOC) { H = location.hash; route(); } });
+
+function portionTable() {
+  const n = (a, b) => meta.surahs[a - 1][1] + (b > a ? ' – ' + meta.surahs[b - 1][1] : '');
+  const rows = []; for (let i = 0; i < 15; i++) { const a = Clock.HOSEIN[i], b = Clock.HOSEIN[i + 15]; rows.push('<tr><td>' + (i + 1) + '</td><td>' + esc(n(...a)) + '</td><td>' + (i + 16) + '</td><td>' + esc(n(...b)) + '</td></tr>'); }
+  $('ptable').innerHTML = rows.join('');
+}
+
+async function start() {
+  try { meta = typeof META !== 'undefined' ? META : await (await fetch('data/meta.json')).json(); } catch (e) { $('intro').textContent = 'The text could not load. Please reload the page.'; return; }
+  Clock.init(meta);
+  for (const m of mineList) { try { const v = localStorage.getItem('manazil.mine.' + m.id); if (v) mine[m.id] = JSON.parse(v); } catch (e) {} }
+  S.extra = S.extra.filter(id => !id.startsWith('mine.') || mine[id]);
+  $('cities').innerHTML = CITIES.map(c => '<option value="' + esc(c[0]) + '">').join('');
+  document.documentElement.style.setProperty('--size', S.size); $('size').value = S.size;
+  chips(); moreOptions(); portionTable(); applyV(); sizeSky(); route();
+  setPlace(placeGuess(), false);
+  try { if (!S.place && navigator.geolocation) navigator.geolocation.getCurrentPosition(p => setPlace({ name: 'Your location', lat: p.coords.latitude, lon: p.coords.longitude, from: 'geo' }, false), () => {}, { timeout: 6000, maximumAge: 3600000 }); } catch (e) {}
+  setInterval(() => tick(false), 20000);
+  addEventListener('resize', sizeSky);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(false); });
+}
+start();
+}
+
+// Contact form → EmailJS (same service/template as nabilrahman.com forms)
+(function () {
+  const f = document.getElementById('cform'); if (!f) return;
+  const EMJ = { service: 'service_qvg68ny', template: 'template_hegeqky', key: 'Hxr_kijgUGU3YuF4o' };
+  const TO = ['nabilrahman', 'rubab', 'gmail', 'com'];
+  const to = () => TO[0] + '.' + TO[1] + '@' + TO[2] + '.' + TO[3];
+  const msg = document.getElementById('cfMsg'), btn = document.getElementById('cfSend');
+  const say = (t, err) => { msg.textContent = t; msg.classList.toggle('err', !!err); };
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(f));
+    if (d.website) return; // bot trap
+    const name = (d.name || '').trim(), email = (d.email || '').trim(), text = (d.message || '').trim();
+    if (!name || !text) return say('Please add your name and a message.', true);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say('Please check your email address.', true);
+    btn.disabled = true; say('Sending…');
+    const subject = 'Manāzil: ' + d.topic + ' (' + name + ')';
+    const message = ['Name: ' + name, 'Email: ' + email, 'About: ' + d.topic, 'Page: ' + (location.protocol === 'about:' ? 'https://nabilrahman.com/quran' : location.href.split('#')[0]), '', text].join('\n');
+    try {
+      const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ service_id: EMJ.service, template_id: EMJ.template, user_id: EMJ.key,
+          template_params: { to_email: to(), to_name: 'Nabil Rahman', subject, message, reply_to: email, from_name: name, from_email: email } })
+      });
+      if (!r.ok) throw new Error(await r.text());
+      f.reset(); say('Thank you. Your message reached me, and I will write back to ' + email + '.');
+    } catch (err) {
+      say('It did not send from here. You can email me directly at ' + to() + '.', true);
+    } finally { btn.disabled = false; }
+  });
+})();
+
+</script>
+</body>
+</html>

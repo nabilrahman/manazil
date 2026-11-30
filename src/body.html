@@ -1,0 +1,181 @@
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="glow" aria-hidden="true"></div>
+<div id="intro" aria-live="polite">Finding your moon…</div>
+<main><div id="verse" class="float" aria-live="polite"></div></main>
+<div id="ref"></div>
+<button class="corner" id="bAbout" type="button">About</button>
+<div class="rgrp"><button class="corner" id="bFull" type="button" aria-pressed="false">Full screen</button><button class="corner" id="bSet" type="button" aria-controls="sheet" aria-expanded="false">Settings</button></div>
+
+<section id="sheet" role="dialog" aria-label="Settings" aria-modal="false">
+ <div class="sheet-in">
+  <div class="grab"></div>
+  <div class="sh"><h2>Settings</h2><button class="x" id="bClose" type="button" aria-label="Close settings">×</button></div>
+
+  <fieldset><legend>Show</legend><div class="chips" id="langs"></div></fieldset>
+
+  <fieldset><legend>English translation</legend><div class="chips" id="engs"></div></fieldset>
+
+  <fieldset><legend>Your place</legend>
+   <div class="row"><span id="place">—</span></div>
+   <div class="row" style="margin-top:8px"><input class="inp" id="city" list="cities" placeholder="Search a city" autocomplete="off" aria-label="Search a city"><button class="btn" id="bCity" type="button">Set</button></div>
+   <datalist id="cities"></datalist>
+   <p class="note" id="placeNote"></p>
+  </fieldset>
+
+  <details class="adv" id="adv"><summary>Advanced settings</summary>
+
+   <fieldset><legend>Text size</legend><input type="range" id="size" min="0.75" max="1.5" step="0.05" value="1" aria-label="Text size"></fieldset>
+
+   <fieldset><legend>More translations (any number)</legend>
+    <div class="row"><select class="inp" id="more" aria-label="Add a translation"></select><button class="btn" id="bAdd" type="button">Add</button></div>
+    <div class="chips" id="extra" style="margin-top:10px"></div>
+   </fieldset>
+
+   <fieldset><legend>Your own Qur'an file</legend>
+    <div class="row"><input class="inp" id="upName" placeholder="Name it, e.g. My grandmother's translation" aria-label="Name of your file"><input type="file" id="upFile" accept=".txt,.json,text/plain,application/json" aria-label="Choose a file"></div>
+    <p class="note">A text file with one verse per line (6,236 lines), or the Tanzil format <code>surah|ayah|text</code>, or a JSON list. It stays in this browser only.</p>
+    <div class="chips" id="mine" style="margin-top:8px"></div>
+   </fieldset>
+
+   <fieldset><legend>Visuals</legend>
+    <label class="tog"><span>The moon, as it is now</span><input type="checkbox" id="vMoon"></label>
+    <label class="tog"><span>Stars</span><input type="checkbox" id="vStars"></label>
+    <label class="tog"><span>Sky light from your sun's height</span><input type="checkbox" id="vGlow"></label>
+    <label class="tog"><span>Gentle floating</span><input type="checkbox" id="vFloat" checked></label>
+    <label class="tog"><span>Name the surah and verse</span><input type="checkbox" id="vRef" checked></label>
+   </fieldset>
+
+   <fieldset><legend>How the month is portioned</legend>
+    <div class="chips" id="sys">
+     <button class="chip" type="button" data-sys="hosein" aria-pressed="true">Whole surahs (Hosein)</button>
+     <button class="chip" type="button" data-sys="juz" aria-pressed="false">Standard 30 juz</button>
+    </div>
+   </fieldset>
+
+   <fieldset><legend>Exact place</legend>
+    <div class="row"><input class="inp" id="lat" inputmode="decimal" placeholder="Latitude" aria-label="Latitude"><input class="inp" id="lon" inputmode="decimal" placeholder="Longitude" aria-label="Longitude"><button class="btn" id="bLL" type="button">Set</button></div>
+   </fieldset>
+
+   <fieldset><legend>Look at another moment</legend>
+    <div class="row"><input class="inp" type="datetime-local" id="when" aria-label="Another moment"><button class="btn" id="bWhen" type="button">Go</button><button class="btn" id="bNow" type="button">Now</button></div>
+   </fieldset>
+
+   <fieldset><legend>The clock right now</legend><dl class="facts" id="facts"></dl></fieldset>
+
+   <fieldset><legend>Other ways to look (in development)</legend>
+    <div class="view"><b>The earth view.</b><p>A turning globe showing which verse every place on earth is facing at this same instant, the sunset line carrying the reading westward around the planet.</p></div>
+    <div class="view"><b>The cosmic view.</b><p>The sun, earth and moon in their real positions, the moon's orbit drawn as a ring of the month's portions, with the 28 lunar mansions and their letters as an optional outer ring.</p></div>
+   </fieldset>
+  </details>
+  <p class="note" style="margin-top:22px"><a href="#about" id="lAbout" style="color:#b9d0e2">What this is, and its sources</a> · <a href="#a-contact" id="lContact" style="color:#b9d0e2">Questions or using Manāzil on your site</a></p>
+ </div>
+</section>
+
+<article id="about" aria-label="About Manāzil">
+ <div class="abtop"><button class="x" id="bAbClose" type="button" aria-label="Back to the verse">×</button></div>
+ <div class="ab">
+  <h1>Manāzil</h1>
+  <p class="lead">The Qur'an, moving with the moon. Wherever you are, the page shows the one verse that belongs to this moment: counted from your own sunset, your own crescent, your own place under the sky.</p>
+  <nav class="toc" aria-label="Sections"><a href="#a-idea">The idea</a><a href="#a-clock">How the clock works</a><a href="#a-hosein">Imran Hosein</a><a href="#a-ibnarabi">Ibn Arabi</a><a href="#a-ali">Imam Ali</a><a href="#a-masters">The masters</a><a href="#a-texts">Texts and translations</a><a href="#a-lens">A lens, not an oracle</a><a href="#a-sources">Sources</a><a href="#a-contact">Contact</a></nav>
+
+  <h2 id="a-idea">The idea</h2>
+  <p>The Qur'an names itself a recitation, and the tradition holds that it is never silent: somewhere on earth, at every moment, someone is reading it. Manāzil makes that visible. It treats the whole Qur'an as one continuous reading spread across a lunar month, and it treats the moon as the hand of the clock.</p>
+  <p>Because each place has its own sunset and its own first sight of the crescent, every place on earth stands at a different line at the same instant. Atlanta, Jakarta and Dakar are reading different verses right now. The earth, turning, carries the reading around itself. You can make any point the centre and look from there: your own place is one such centre, and so is the Qur'an itself.</p>
+  <p>The name comes from the Qur'an's own word for the moon's stations: <i>“And the moon, We have measured for it stations (manāzil), until it returns like an old date stalk”</i> (Yā Sīn 36:39; see also Yūnus 10:5). The great Andalusian mystic Ibn Arabi used the same word for the 114 surahs.</p>
+
+  <h2 id="a-clock">How the clock works</h2>
+  <h3>Your place</h3>
+  <p>The page guesses your area from your device's time zone and lets you choose any city or exact coordinates. Nothing about your place leaves your device; every calculation runs in your own browser.</p>
+  <h3>Your month</h3>
+  <p>The page computes the new moon, then predicts the first evening the young crescent can be seen with the naked eye from your place, using the visibility criterion published by the astronomer Mohammad Odeh (2004). That sunset begins Day 1. If the crescent cannot be seen, the month completes 30 days, as the Prophet ﷺ taught. Because this follows your own sky, your month may begin a day earlier or later than someone else's.</p>
+  <p>Near the poles, where the sun may not set for weeks, the clock uses the nearest workable latitude, 65°, a common practice for prayer times in the far north and south. If a place there ever has an unusually long or short month, the final portion stretches or gathers so the whole Qur'an is still read within the month.</p>
+  <h3>Your day</h3>
+  <p>Each day begins at your sunset, the start of the day in the Islamic reckoning. Within the day, the text advances by word count from one sunset to the next, so a long verse holds the present longer than a short one.</p>
+  <h3>The portions</h3>
+  <p>By default the month follows Imran N. Hosein's whole-surah portions, with Sūrat al-Fātiḥa opening every day. No surah is ever divided. You can switch to the standard 30 juz in the settings.</p>
+  <div class="tw"><table><thead><tr><th>Day</th><th>Surahs</th><th>Day</th><th>Surahs</th></tr></thead><tbody id="ptable"></tbody></table></div>
+  <p>In a 29-day month, the last short surahs close Day 29, so the reading finishes as your new crescent appears. As Hosein advises, the reading never finishes early.</p>
+
+  <h2 id="a-hosein">Imran N. Hosein: The Qur'an and the Moon</h2>
+  <p>The method comes from Imran N. Hosein's 2020 book <i>The Qur'an and the Moon: Divine Methodology for Monthly Recitation of the Qur'an</i>. His starting point is the yearly review of the whole Qur'an with the angel Gabriel in Ramadan, and the Prophet's advice to Abdullah ibn Amr: <i>“Read the Qur'an once in every month”</i> (Bukhārī; Muslim).</p>
+  <p>Hosein argues that the surahs are already the divisions God made, so a daily portion should never cut one. He reads the order of the surahs as a lunar rhythm: the longest come first, <i>“when the moon is young”</i>, and they grow shorter as the moon grows old. Al-Anfāl and al-Tawbah fall together on the seventh day; Sūrat al-Nūr, the surah of light, falls on the night of the full moon; al-Najm and al-Qamar, the star and the moon, fall as the moon wanes.</p>
+  <blockquote>“The Qur'an must be recited with the ‘moon’, and then studied like the ‘stars’.”<cite>Imran N. Hosein, The Qur'an and the Moon (2020), preface</cite></blockquote>
+  <p>Manāzil uses his portions with gratitude and credits the method to him. It does not take up his wider views on other subjects. His book is free to read on <a href="https://imranhosein.org/o/wp-content/uploads/2021/04/Text-Final-The-Quran-and-the-Moon-Web.pdf" rel="noopener">his own website</a>.</p>
+
+  <h2 id="a-ibnarabi">Ibn Arabi: the stations, the moon and the turning of speech</h2>
+  <p>Muḥyī al-Dīn Ibn Arabi (1165–1240) wrote at length about time, the moon and the surahs as stations of a journey. The translations below are ours, from the Arabic.</p>
+  <h3>Every day belongs to its owner</h3>
+  <p>In his short <i>Book of the Days of the Divine Affair</i> (<i>Kitāb Ayyām al-Sha'n</i>), a commentary on <i>“Every day He is engaged in some affair”</i> (55:29), he says a day runs from sunrise to sunrise, or sunset to sunset, or noon to noon, <i>“according to the owner of the day.”</i> There is no single day for everyone. This is the warrant for counting each reader's day from their own sunset.</p>
+  <p>In the same treatise he says each ordinary day holds <i>“the end of three hundred and sixty days”</i>, one full turn of the heavens, which he measures by the lunar stations. He also notes that the Arabs count the night before the day because their time is lunar.</p>
+  <blockquote><span class="arq">فلكٌ يدور وخلقٌ يدور وكلامٌ يدور وحروفٌ تدور</span>“The sphere turns, creation turns, speech turns, letters turn.”<cite>Ibn Arabi, Kitāb Ayyām al-Sha'n</cite></blockquote>
+  <h3>The surahs as stations</h3>
+  <p>In his vast <i>Meccan Openings</i> (<i>al-Futūḥāt al-Makkiyya</i>), 114 chapters on the “stations” (chapters 270–383) correspond one by one to the 114 surahs, read from the last surah to the first as an ascent. Chapter 22, on <i>the Station of Stations</i>, sorts every surah into nineteen families by how it opens: with praise, with mysterious letters, with an oath, with a command, with a question. His opening verse there: <i>“the stations flow within the stations.”</i></p>
+  <h3>Always full, always dark</h3>
+  <p>The chapter that corresponds to Sūrat al-Qamar (chapter 330) is titled <i>the station of the moon, from the crescent, from the full moon</i>. It calls the moon an isthmus between crescent and full, and observes that when the moon is hidden from us beside the sun, the face turned toward the sun is full at that very moment.</p>
+  <blockquote>“So it never ceases to be always full and always dark.”<cite>Ibn Arabi, al-Futūḥāt al-Makkiyya, ch. 330</cite></blockquote>
+  <p>This is the heart of Manāzil. The Qur'an is always whole. What changes is only the face turned toward you.</p>
+  <h3>Twenty-eight letters, twenty-eight stations</h3>
+  <p>In chapter 198 of the <i>Futūḥāt</i>, Ibn Arabi aligns the 28 lunar stations with the 28 letters of Arabic and with Names of God, and insists that the letters determine the stations, not the reverse. In Titus Burckhardt's account, the sun corresponds to the Name <i>al-Nūr</i>, the Light, and the moon to <i>al-Mubīn</i>, the Manifest: the light, made legible.</p>
+
+  <h2 id="a-ali">Imam Ali: the carriage of night and day</h2>
+  <p><i>Nahj al-Balāgha</i>, the sermons, letters and sayings of Imam ʿAlī ibn Abī Ṭālib compiled by al-Sharīf al-Raḍī around 1009, is read across Sunni and Shia traditions. Several passages speak directly to this page.</p>
+  <p>To his son he wrote that whoever rides the carriage of night and day is carried along by it:</p><blockquote>“…even though he may be stationary.”<cite>Nahj al-Balāgha, Letter 31 (to his son), trans. Sayed Ali Reza</cite></blockquote>
+  <p>That is what opening this page feels like: you sat still, and the reading moved on. In Sermon 91 he describes how God set the sun and the moon moving through the stages of their paths so that night and day might be told apart and the reckoning of years be known. In Sermon 90 the sun and the moon <i>“make every fresh thing old and every distant thing near.”</i></p>
+  <blockquote>The Qur'an “contains news about the past, foretellings about the future and commandments for the present.”<cite>Nahj al-Balāgha, Saying 313, trans. Sayed Ali Reza</cite></blockquote>
+  <p>He describes the God-conscious standing at night <i>“reading portions of the Qur'an and reciting it in a well-measured way”</i> (Sermon 193), and calls the Book <i>“a light whose flames cannot be extinguished”</i> (Sermon 198). To Ibn Abbas he wrote that the Qur'an <i>“has many faces”</i> (Letter 76), which is why this page offers many translations side by side.</p>
+
+  <h2 id="a-masters">What the masters teach about reading like this</h2>
+  <p><b>Imām al-Ghazālī</b>, in the eighth book of the <i>Revival of the Religious Sciences</i>, on the proper conduct of recitation, treats quantity and portioning as outward matters and places the real work inward: reverence for the Speaker, presence of mind, reflection, being moved by each verse. So this page never counts how much you have read and never hurries you.</p>
+  <p><b>Shaykh ʿAbd al-Qādir al-Jīlānī</b>'s <i>al-Ghunya</i> arranges devotion around the lunar months and their sacred nights, and his teaching asks above all for sincerity. Nothing here measures you or displays you.</p>
+  <p><b>Rābiʿa al-ʿAdawiyya</b> is remembered for a prayer that asks to worship God not from fear of the Fire nor hope of the Garden but for God alone. So there are no streaks, points or rewards here. The moon is simply there when you come.</p>
+  <p><b>Hazrat Inayat Khan</b> taught that the universe works by rhythm, including <i>“the waxing and waning of the moon”</i>, with major and minor cycles moving inside one another. The day, the week and the month nest inside each other on this page in the same way.</p>
+  <p><b>William Chittick</b>, explaining Ibn Arabi, puts it simply: just as the Qur'an is God's book displaying His signs, so the cosmos is His book. Both are called <i>āyāt</i>, signs. Here the verse and the moon share one screen.</p>
+  <p><b>Seyyed Hossein Nasr</b> has spent a lifetime arguing that the cosmos is sacred and that modern, mechanical time has lost its meaning. Manāzil answers with a clock made of the real sky.</p>
+
+  <h2 id="a-texts">Texts and translations</h2>
+  <p>The Arabic is the standard Uthmani text in the reading of Ḥafṣ, shared by Sunni and Shia Muslims alike. English opens by default; you can switch on Arabic, Bangla, Urdu, Indonesian or Turkish, choose among three English translations, add any of more than thirty others from many schools and languages, or upload your own.</p>
+  <p>The Qur'an text and translations come from the <a href="https://tanzil.net/trans/" rel="noopener">Tanzil Project</a> through <a href="https://alquran.cloud" rel="noopener">AlQuran Cloud</a>. Tanzil's translations are provided for non-commercial use; Manāzil is free and carries no advertising. Each translation remains the work of its translator.</p>
+
+  <h2 id="a-lens">A lens, not an oracle</h2>
+  <p>The verse you see is not a message chosen for you or a reading of your fate. It is simply the line facing your place at this moment, in a reading that never stops. Sit with it as you would sit with any verse: with presence, with your own understanding, and with the scholars of your tradition.</p>
+
+  <h2 id="a-sources">Sources and further reading</h2>
+  <p>We link to each source where it is freely published, rather than hosting copies.</p>
+  <ul class="src">
+   <li>Imran N. Hosein, <i>The Qur'an and the Moon</i> (2020), free PDF at <a href="https://imranhosein.org/o/wp-content/uploads/2021/04/Text-Final-The-Quran-and-the-Moon-Web.pdf" rel="noopener">imranhosein.org</a>.</li>
+   <li>Ibn Arabi, <i>Kitāb Ayyām al-Sha'n</i>, Arabic critical edition by Maurizio Marconi, <i>El Azufre Rojo</i> XIV (2026), free PDF at <a href="https://revistas.um.es/azufre/article/download/710701/399961/2844441" rel="noopener">Universidad de Murcia</a>.</li>
+   <li>Ibn Arabi, <i>al-Futūḥāt al-Makkiyya</i>, Arabic text read online at <a href="https://futmak.com/english/chapters/?chapter=22" rel="noopener">Futmak, chapter 22</a>, <a href="https://futmak.com/english/chapters/?chapter=198" rel="noopener">chapter 198</a>, <a href="https://futmak.com/english/chapters/?chapter=330" rel="noopener">chapter 330</a> and <a href="https://futmak.com/english/chapters/?chapter=360" rel="noopener">chapter 360</a>.</li>
+   <li>Titus Burckhardt, “Astronomical Cycles According to Ibn ʿArabi”, from <i>Mystical Astrology According to Ibn ʿArabi</i>, free at <a href="https://www.themathesontrust.org/library/astrology-cycles-burckhardt-ibn-arabi" rel="noopener">The Matheson Trust</a>.</li>
+   <li>Michel Chodkiewicz, “The Futūḥāt Makkiyya and Its Commentators: Some Unresolved Enigmas”, at the <a href="https://ibnarabisociety.org/?p=6763" rel="noopener">Muhyiddin Ibn Arabi Society</a>.</li>
+   <li><i>Nahj al-Balāgha</i>, <a href="https://www.al-islam.org/nahjul-balagha-part-1-sermons" rel="noopener">Part 1, Sermons</a> and <a href="https://www.al-islam.org/nahjul-balagha-part-2-letters-and-sayings" rel="noopener">Part 2, Letters and Sayings</a>, at Al-Islam.org, with PDF downloads there.</li>
+   <li>Al-Ghazālī, <i>Iḥyā' ʿUlūm al-Dīn</i>, Book 8, <i>On Proper Conduct for the Recitation of the Qur'an</i>, trans. Islamic Texts Society; overview at <a href="https://www.ghazali.org/rrs-ovr/" rel="noopener">ghazali.org</a>.</li>
+   <li>Hazrat Inayat Khan, <i>The Mysticism of Sound and Music</i>; his teachings online at <a href="https://www.hazrat-inayat-khan.org/" rel="noopener">hazrat-inayat-khan.org</a>.</li>
+   <li>William C. Chittick, <i>The Self-Disclosure of God</i> (SUNY Press, 1998), <a href="https://www.sunypress.edu/isbn/9780791434031" rel="noopener">SUNY Press</a>.</li>
+   <li>Seyyed Hossein Nasr, <i>Knowledge and the Sacred</i> (1981 Gifford Lectures).</li>
+   <li>Mohammad Sh. Odeh, “New Criterion for Lunar Crescent Visibility”, <i>Experimental Astronomy</i> 18 (2004).</li>
+   <li>Qur'an text and translations: <a href="https://tanzil.net/trans/" rel="noopener">Tanzil Project</a>, via <a href="https://alquran.cloud" rel="noopener">AlQuran Cloud</a>.</li>
+  </ul>
+
+  <h2 id="a-contact">Contact</h2>
+  <p>Questions, corrections, a translation you would like added, or a wish to use Manāzil on your own site, in a mosque, a classroom or another project: write to me. I am glad to help it travel.</p>
+  <form id="cform" class="cf" novalidate>
+   <div class="cf2">
+    <label>Your name<input name="name" type="text" autocomplete="name" required maxlength="120"></label>
+    <label>Your email<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+   </div>
+   <label>About<select name="topic"><option>A question</option><option>Using Manāzil on my site or project</option><option>A translation to add</option><option>A correction</option><option>Something else</option></select></label>
+   <label>Message<textarea name="message" rows="6" required maxlength="5000"></textarea></label>
+   <input name="website" type="text" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+   <button type="submit" id="cfSend">Send</button>
+   <p class="cfmsg" id="cfMsg" role="status" aria-live="polite"></p>
+  </form>
+  <p style="margin-top:26px">Or reach me directly:</p>
+  <ul class="src">
+   <li>Email: <a href="mailto:nabilrahman.rubab@gmail.com?subject=Man%C4%81zil">nabilrahman.rubab@gmail.com</a></li>
+   <li>WhatsApp: <b>@nabilnow</b></li>
+   <li>Website: <a href="https://nabilrahman.com" rel="noopener">nabilrahman.com</a></li>
+  </ul>
+  <p class="src" style="color:var(--dim);margin-top:30px">Made by <a href="https://nabilrahman.com" rel="noopener">Nabil Rahman</a>. Free, without advertising, for anyone who wants to read with the moon.</p>
+ </div>
+</article>

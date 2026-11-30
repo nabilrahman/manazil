@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manāzil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&family=Inter:wght@400;500&family=Noto+Serif+Bengali:wght@300;400&family=Noto+Nastaliq+Urdu&family=Noto+Serif:wght@300;400&display=swap" rel="stylesheet">
+<style>
+/* VOICE hushed, contemplative; one line of light in the dark
+   IDEA a night sky with a single verse hanging in it, like the crescent itself
+   PICTURE the ayah, large and floating; optional live moon and stars behind it
+   COLOUR black ground in every theme; moonlight ink #e8ecef; dim silver #8b97a3; faint dawn accent #c9b98f for the moon only
+   TYPE Amiri Quran for Arabic, Newsreader for Latin text, Inter for the small interface
+   LAYOUT one centred column on every screen; settings as a bottom sheet; about as a scrolling reading page */
+:root{color-scheme:dark;--bg:#000;--ink:#e8ecef;--dim:#8b97a3;--faint:#4a535c;--line:#1d2328;--sheet:#0b0e11;--moon:#e9e3cf;--size:1}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 2s}
+#sky.on{opacity:1}
+#glow{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 2s,background 4s}
+#glow.on{opacity:1}
+main{position:fixed;inset:0;display:grid;place-items:center;padding:max(64px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(88px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));overflow-y:auto}
+#verse{width:min(720px,100%);text-align:center;opacity:0;transition:opacity 1.6s ease;will-change:transform}
+#verse.show{opacity:1}
+#verse.float{animation:float 22s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.bism{font:calc(20px*var(--size))/1.6 'Amiri Quran',serif;color:var(--dim);margin:0 0 18px;direction:rtl}
+.ln{margin:0 auto 22px;max-width:34em}
+.ln:last-child{margin-bottom:0}
+.ar{font-family:'Amiri Quran','Noto Naskh Arabic',serif;font-size:calc(clamp(26px,4.6vw,40px)*var(--size));line-height:2.05;direction:rtl}
+.lat{font-family:Newsreader,'Noto Serif',Georgia,serif;font-weight:300;font-size:calc(clamp(20px,2.9vw,27px)*var(--size));line-height:1.5;text-wrap:balance}
+.bn{font-family:'Noto Serif Bengali','Noto Serif',serif;font-weight:300;font-size:calc(clamp(19px,2.7vw,25px)*var(--size));line-height:1.7}
+.ur{font-family:'Noto Nastaliq Urdu',serif;font-size:calc(clamp(18px,2.6vw,24px)*var(--size));line-height:2.3;direction:rtl}
+.rtl{direction:rtl}
+.ln+.ln.lat,.ln+.ln.bn,.ln+.ln.ur{color:#c3cad0}
+#ref{position:fixed;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));text-align:center;font-size:13px;color:var(--dim);letter-spacing:.01em;pointer-events:none;padding:0 200px;opacity:0;transition:opacity 2s}
+#ref.show{opacity:1}
+.corner{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));min-width:44px;height:44px;padding:0 12px;border:0;background:transparent;color:var(--faint);font-size:13px;cursor:pointer;border-radius:22px;transition:color .3s,background .3s}
+.corner:hover,.corner:focus-visible{color:var(--ink);background:#ffffff0d;outline:none}
+#bSet,#bFull{position:static}
+.rgrp{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:2px}
+body.quiet .corner,body.quiet #ref{opacity:0;pointer-events:none;transition:opacity .8s}
+body.quiet .rgrp{pointer-events:none}
+body.quiet.peek .corner{opacity:1;pointer-events:auto}
+body.quiet .corner:focus-visible{opacity:1;pointer-events:auto}
+body.quiet{cursor:none}body.quiet.peek{cursor:auto}
+#bAbout{left:max(10px,env(safe-area-inset-left))}
+#intro{position:fixed;inset:0;display:grid;place-items:center;text-align:center;color:var(--dim);font:300 18px/1.6 Newsreader,serif;transition:opacity 1.2s;padding:24px}
+#intro.gone{opacity:0;pointer-events:none}
+/* bottom sheet */
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:86%;overflow-y:auto;background:var(--sheet);border-top:1px solid var(--line);border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);padding:10px max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));z-index:5}
+#sheet.open{transform:none}
+.sheet-in{max-width:620px;margin:0 auto}
+.grab{width:38px;height:4px;border-radius:2px;background:#2b3238;margin:6px auto 14px}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.sh h2{font:400 19px/1.2 Newsreader,serif;margin:0}
+.x{width:44px;height:44px;border:0;background:transparent;color:var(--dim);font-size:22px;cursor:pointer;border-radius:22px}
+.x:hover,.x:focus-visible{color:var(--ink);background:#ffffff0d;outline:none}
+fieldset{border:0;padding:0;margin:18px 0 0}
+legend,.lbl{font-size:13px;color:var(--dim);margin-bottom:8px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:8px 14px;border:1px solid #2a3137;border-radius:20px;background:transparent;cursor:pointer;color:#b9c2ca;transition:all .2s}
+.chip[aria-pressed=true]{background:var(--ink);color:#000;border-color:var(--ink)}
+.chip:focus-visible{outline:2px solid #8fb3d1;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.inp{min-height:44px;padding:9px 12px;border:1px solid #2a3137;border-radius:10px;background:#05080a;font-size:16px;flex:1 1 180px}
+.inp:focus{outline:2px solid #8fb3d1;outline-offset:1px}
+.btn{min-height:44px;padding:9px 16px;border:1px solid #2a3137;border-radius:10px;background:#11161a;cursor:pointer}
+.btn:hover,.btn:focus-visible{background:#182026;outline:none}
+.note{font-size:13px;color:var(--dim);margin:8px 0 0}
+input[type=range]{width:100%;accent-color:#cfd6dc;height:32px}
+details.adv{margin-top:22px;border-top:1px solid var(--line);padding-top:6px}
+details.adv>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#c3cad0;list-style:none}
+details.adv>summary::-webkit-details-marker{display:none}
+details.adv>summary::after{content:'+';margin-left:auto;color:var(--dim);font-size:20px}
+details.adv[open]>summary::after{content:'–'}
+.tog{display:flex;justify-content:space-between;align-items:center;min-height:44px;gap:12px;border-bottom:1px solid #12171b}
+.tog input{width:22px;height:22px;accent-color:#cfd6dc}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;font-size:14px;margin:4px 0 0}
+.facts dt{color:var(--dim)}.facts dd{margin:0}
+.view{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.view b{font-weight:500}
+.view p{margin:4px 0 0;font-size:14px;color:#aeb7bf}
+select.inp{appearance:auto}
+#place{color:var(--ink)}
+.dl{display:none}
+/* about page */
+#about{position:fixed;inset:0;overflow-y:auto;background:#000;z-index:6;display:none}
+#about.open{display:block}
+.ab{max-width:680px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 80px max(20px,env(safe-area-inset-left));font:300 18px/1.7 Newsreader,Georgia,serif;color:#d6dce1}
+.ab h1{font:300 clamp(34px,6vw,48px)/1.08 Newsreader,serif;letter-spacing:-.02em;margin:24px 0 10px;color:var(--ink)}
+.ab h2{font:400 26px/1.2 Newsreader,serif;margin:52px 0 12px;color:var(--ink)}
+.ab h3{font:500 15px/1.3 Inter,sans-serif;margin:30px 0 6px;color:var(--ink)}
+.ab p{margin:0 0 16px}
+.ab blockquote{margin:22px 0;padding:0 0 0 18px;border-left:1px solid #39424a;color:var(--ink)}
+.ab blockquote .arq{font:24px/2 'Amiri Quran',serif;direction:rtl;display:block;margin-bottom:6px}
+.ab cite{display:block;font:13px/1.5 Inter,sans-serif;color:var(--dim);font-style:normal;margin-top:6px}
+.ab a{color:#b9d0e2;text-underline-offset:3px}
+.ab .lead{font-size:21px;color:var(--ink)}
+.ab .toc{display:flex;flex-wrap:wrap;gap:8px 16px;font:14px Inter,sans-serif;margin:18px 0 0}
+.tw{overflow-x:auto;margin:16px 0}
+.ab table{border-collapse:collapse;font:14px/1.45 Inter,sans-serif;width:100%}
+.ab th,.ab td{text-align:left;padding:7px 8px;border-bottom:1px solid #1b2126;vertical-align:top}
+.ab th{color:var(--dim);font-weight:500}
+.ab td:first-child{white-space:nowrap;color:var(--dim)}
+.ab ul{padding-left:20px}.ab li{margin-bottom:8px}
+.ab .src{font:14px/1.55 Inter,sans-serif}
+.abtop{position:sticky;top:0;display:flex;justify-content:flex-end;padding:8px max(12px,env(safe-area-inset-right));background:linear-gradient(#000,#000d 70%,#0000);z-index:2}
+@media (prefers-reduced-motion:reduce){#verse.float{animation:none}#verse,#sky,#glow,#sheet{transition:none}}
+@media (max-width:600px){#ref{bottom:max(64px,calc(env(safe-area-inset-bottom) + 52px));padding:0 20px}.facts{grid-template-columns:minmax(0,1fr)}.facts dt{margin-top:6px}}
+.cf{display:grid;gap:16px;margin:22px 0 6px}.cf2{display:grid;gap:16px;grid-template-columns:1fr 1fr}@media(max-width:560px){.cf2{grid-template-columns:1fr}}
+.cf label{display:grid;gap:7px;font:500 13px/1.3 Inter,system-ui,sans-serif;color:var(--dim);letter-spacing:.02em}
+.cf input,.cf select,.cf textarea{width:100%;height:auto;box-sizing:border-box;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:13px 14px;font:400 16px/1.5 Newsreader,Georgia,serif;color:var(--ink);resize:vertical}
+.cf input:focus,.cf select:focus,.cf textarea:focus{outline:none;border-color:#6d7f8f;box-shadow:0 0 0 3px rgba(185,208,226,.12)}
+.cf .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.cf button{justify-self:start;min-height:46px;padding:0 26px;border-radius:999px;border:1px solid #cfd6dc;background:#e8ecef;color:#000;font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.cf button:disabled{opacity:.5;cursor:default}.cfmsg{margin:0;min-height:1.4em;font:400 15px/1.5 Inter,system-ui,sans-serif;color:#b9d0e2}.cfmsg.err{color:#e6a5a0}
+</style>
+</head>
