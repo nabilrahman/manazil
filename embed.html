@@ -563,6 +563,7 @@ async function load(id) {
 }
 // Embedded build: text comes from the Tanzil-based alquran.cloud API, cleaned the same way as the bundled files
 async function loadRemote(id) {
+  try { const c = await fetch('https://cdn.jsdelivr.net/gh/nabilrahman/manazil@main/data/' + id + '.json'); if (c.ok) { const v = await c.json(); if (Array.isArray(v) && v.length === 6236) return v; } } catch (e) {}
   const r = await fetch('https://api.alquran.cloud/v1/quran/' + id);
   if (!r.ok) throw new Error('text ' + r.status);
   const j = await r.json(), out = [];
