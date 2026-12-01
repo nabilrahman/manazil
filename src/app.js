@@ -87,14 +87,14 @@ async function tick(force) {
   await render(k === r.k ? r : Object.assign({}, r, { k }), browseK !== null || fast);
 }
 /* hidden browsing: left/right arrow keys or a sideways swipe step through the whole Qur'an, 1:1 to 114:6.
-   Nothing is shown on screen; after a quiet minute (or on reaching the live verse) it returns to the present. */
+   Nothing is shown on screen; after two quiet minutes (or on reaching the live verse) it returns to the present. */
 let browseK = null, liveK = -1, browseTimer = 0, fast = false, renderSeq = 0;
 function step(d) {
   if (!meta || liveK < 0) return;
   const k = Math.max(0, Math.min(6235, (browseK === null ? liveK : browseK) + d));
   browseK = k === liveK ? null : k;
   clearTimeout(browseTimer);
-  if (browseK !== null) browseTimer = setTimeout(() => { browseK = null; fast = false; tick(true); }, 60000);
+  if (browseK !== null) browseTimer = setTimeout(() => { browseK = null; fast = false; tick(true); }, 120000);
   fast = true; tick(true).then(() => { fast = false; });
 }
 const busy = t => $('sheet').classList.contains('open') || $('about').classList.contains('open') || (t && t.closest && t.closest('input,select,textarea,[contenteditable]'));
