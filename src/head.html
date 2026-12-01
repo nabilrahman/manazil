@@ -26,6 +26,7 @@ button,input,select{font:inherit;color:inherit}
 main{position:fixed;inset:0;display:grid;place-items:center;padding:max(64px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(88px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));overflow-y:auto}
 #verse{width:min(720px,100%);text-align:center;opacity:0;transition:opacity 1.6s ease;will-change:transform}
 #verse.show{opacity:1}
+#verse.quick{transition:opacity .3s ease}
 #verse.float{animation:float 22s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 .bism{font:calc(20px*var(--size))/1.6 'Amiri Quran',serif;color:var(--dim);margin:0 0 18px;direction:rtl}
