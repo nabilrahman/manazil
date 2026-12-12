@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Breath of the All-Merciful</title>
+<meta name="claude:search" content="An interactive wheel of Ibn Arabi's twenty-eight letters from the Meccan Openings, chapter 198, on the Breath of the All-Merciful. Each Arabic letter, sounded in order from the throat to the lips, is paired with one of twenty-eight levels of being from the First Intellect to the human being, a Divine Name and a lunar mansion. Press Breathe to watch the letters sound one after another, or show where tonight's moon stands. Arabic and English labels, with notes on sources.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap">
+<style>
+/* VOICE grave and luminous: speech becoming a world
+   IDEA one exhalation passes the throat, the palate, the teeth and the lips, and each place it touches becomes a level of being
+   PICTURE a ring of 28 letters like the 28 houses of the moon, lit one after another by a travelling breath
+   COLOUR parchment, lapis for the breath, iron-gall ink, a pale moon-silver, vermilion for the selected letter
+   TYPE Amiri for Arabic, Alegreya Sans for English
+   LAYOUT laptop: wheel left, reader right; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ece3cd,#11141f);--panel:light-dark(#f6efdd,#1a1f30);--ink:light-dark(#22263a,#e9e4d4);--soft:light-dark(#585e78,#aab0c6);--lap:light-dark(#22489a,#8fb0ff);--red:light-dark(#b0392b,#ff8a74);--moon:light-dark(#6f7c93,#dfe6f3);--rule:light-dark(#cfc0a0,#2c3350)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:800;text-wrap:balance}
+h1 .ar{font:700 .8em Amiri,serif;color:var(--lap);margin-inline-start:12px;display:inline-block}
+.lede{margin:0;color:var(--soft);max-width:68ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a href="https://nabilrahman.com/moving-maps" target="_top" style="display:inline-block;margin:16px 0 0 max(5vw,16px);font:500 15px 'Alegreya Sans',sans-serif;color:inherit;opacity:.75">← All moving maps</a>
+
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<h1>The Breath of the All-Merciful <span class="ar" lang="ar">نَفَس الرحمن</span></h1>
+<p class="lede">In chapter 198 of the <i>Meccan Openings</i>, Ibn ʿArabī says the cosmos is spoken. God’s Breath leaves the depth of the throat and passes outward to the lips, and each of the twenty-eight places where it is shaped into a letter is one level of being, from the First Intellect down to the human being. He pairs every letter with a Divine Name and with one of the twenty-eight houses of the moon. Press <b>Breathe</b> to hear the world sounded in order, or show where tonight’s moon is standing.</p>
+</div></header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start;margin-top:24px}
+.fig{margin:0}
+.fig svg{display:block;width:100%;height:auto;max-height:92svh;user-select:none;-webkit-user-select:none}
+.seg-l{fill:var(--panel);stroke:var(--rule);stroke-width:1;transition:fill .35s}
+.L{cursor:pointer}
+.L text{font-family:Amiri,serif;fill:var(--ink);transition:fill .35s}
+.L .n{font:600 11px "Alegreya Sans",sans-serif;fill:var(--soft)}
+.L.lit .seg-l{fill:color-mix(in oklab,var(--lap) 26%,var(--panel))}
+.L.on .seg-l{fill:var(--red)}
+.L.on text{fill:var(--panel)}
+.L.on .n{fill:var(--panel)}
+.L:focus-visible{outline:none}.L:focus-visible .seg-l{stroke:var(--red);stroke-width:3}
+.grp{fill:none;stroke-width:9;stroke-linecap:butt;opacity:.85}
+.glab{font:600 12.5px "Alegreya Sans",sans-serif;fill:var(--soft)}
+#moonMk{transition:transform 1s}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:clamp(18px,2.4vw,28px);position:sticky;top:16px;border-top:6px solid var(--lap)}
+.no{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--soft);margin:0}
+.big{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.big .ar{font:700 64px/1.1 Amiri,serif;color:var(--red);direction:rtl}
+.lvl{font-weight:800;font-size:23px;line-height:1.2;margin:2px 0 0}
+.lvlar{font:700 22px Amiri,serif;color:var(--lap);direction:rtl;text-align:right;margin:0}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:14px 0 0;font-size:16px}
+dt{color:var(--soft)}dd{margin:0}
+dd .ar{font-family:Amiri,serif;font-size:1.25em}
+.note{font-size:15.5px;color:var(--soft);margin:12px 0 0;min-height:3em}
+.ctl{margin-top:14px;padding-top:14px;border-top:1px solid var(--rule)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--soft);background:transparent;color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:hover{background:color-mix(in oklab,var(--ink) 8%,transparent)}
+button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+#breathe{font-weight:700;background:var(--lap);border-color:var(--lap);color:var(--panel)}
+.seg{display:inline-flex;border:1.5px solid var(--soft);border-radius:24px;padding:3px;margin-bottom:8px}
+.seg button{border:0;min-height:38px;border-radius:20px}
+.seg button[lang=ar]{font-family:Amiri,serif;font-size:18px}
+#moonLine{font-size:15.5px;margin:10px 0 0;color:var(--soft)}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.panel{position:static}.fig svg{max-height:none}}
+</style>
+<main class="band" style="padding-top:0"><div class="wrap stage">
+<figure class="fig">
+<div class="seg" role="group" aria-label="Wheel labels"><button id="lEn" aria-pressed="true">Levels in English</button><button id="lAr" aria-pressed="false" lang="ar">العربية</button></div>
+<svg id="w" viewBox="0 0 820 820" role="img" aria-label="A wheel of the 28 Arabic letters in the order of their sounding, from the throat to the lips"></svg>
+</figure>
+<aside class="panel" aria-live="polite">
+<p class="no" id="no"></p>
+<div class="big"><div><p class="lvl" id="lvl"></p><p class="lvlar" id="lvlar" lang="ar"></p></div><span class="ar" id="let" lang="ar"></span></div>
+<dl>
+<dt>Letter</dt><dd id="dLet"></dd>
+<dt>Sounded at</dt><dd id="dPlace"></dd>
+<dt>Divine Name</dt><dd id="dName"></dd>
+<dt>Moon’s house</dt><dd id="dMan"></dd>
+</dl>
+<p class="note" id="note"></p>
+<div class="ctl">
+<div class="row"><button id="breathe">▶ Breathe</button><button id="prev" aria-label="Previous letter">←</button><button id="next" aria-label="Next letter">→</button><button id="moonBtn">Tonight’s moon</button></div>
+<p id="moonLine"></p>
+</div>
+</aside>
+</div></main>
+
+<style>
+.gl{border-top:1px solid var(--rule)}
+.gl h2{font-size:28px;line-height:1.1;margin:0 0 14px;letter-spacing:-.01em}
+.how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.notes h3{font-size:19px;margin:22px 0 4px}.notes h3:first-child{margin-top:0}
+.notes p{margin:0 0 10px;max-width:68ch}
+.notes [lang=ar]{font-family:Amiri,serif;font-size:1.2em}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{color:var(--soft);font-weight:700;font-size:13.5px}
+td.a{font:700 20px Amiri,serif;color:var(--red);text-align:center}
+@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band gl"><div class="wrap how">
+<div class="notes">
+<h2>How this was made</h2>
+<h3>What comes from the source</h3>
+<p>The scheme is Ibn ʿArabī’s, from chapter 198 of <i>al-Futūḥāt al-Makkiyya</i>, “On the knowledge of the Breath”. There he lists the twenty-eight letters in the order in which the voice produces them, from the throat outward, and gives each one a level of the cosmos, a Divine Name and a lunar mansion. He insists the order of cause runs from the letters to the mansions: the letters are not twenty-eight because the moon has twenty-eight houses; the houses are twenty-eight because of the letters.</p>
+<h3>What is my reconstruction</h3>
+<p>Ibn ʿArabī gives this as a list in prose, not a picture, so there is no original drawing to show beside it. The wheel, its colours, the grouping by places of articulation and the travelling breath are mine. The pairings follow Titus Burckhardt’s tabulation of chapter 198 in <i>Mystical Astrology According to Ibn ʿArabī</i> (1977), checked against William Chittick’s account in <i>The Self-Disclosure of God</i> (1998).</p>
+<h3>Tonight’s moon</h3>
+<p>The marker places the moon by its position along the ecliptic, worked out in your browser, with the twenty-eight houses as equal divisions of 12°51′ starting at 0° Aries, as Burckhardt sets them out. Older Arabic astronomy fixed the houses by their stars, which have shifted against these divisions over the centuries, so treat the marker as the scheme’s moon, not an observatory’s.</p>
+<h3>Why it belongs here</h3>
+<p>Manāzil, the moon-paced reading of the Qur’an on this site, takes its name from the same twenty-eight houses. This wheel is the other half of that idea: the houses read as speech.</p>
+</div>
+<div class="tbl"><table><thead><tr><th>#</th><th>Letter</th><th>Level of being</th><th>Divine Name</th><th>House of the moon</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div></section>
+
+<script>
+{
+const D=[
+['ء','hamza','throat, deepest','First Intellect, the Pen','العقل الأول','al-Badīʿ, the Originator','البديع','al-Sharaṭān','الشرطان'],
+['ه','hāʾ','throat, deepest','Universal Soul, the Tablet','النفس الكلية','al-Bāʿith, the Raiser','الباعث','al-Buṭayn','البطين'],
+['ع','ʿayn','throat, middle','Nature','الطبيعة','al-Bāṭin, the Inward','الباطن','al-Thurayyā, the Pleiades','الثريا'],
+['ح','ḥāʾ','throat, middle','Dust, the first matter','الهباء','al-Ākhir, the Last','الآخر','al-Dabarān','الدبران'],
+['غ','ghayn','throat, nearest','Universal Body','الجسم الكل','al-Ẓāhir, the Outward','الظاهر','al-Haqʿa','الهقعة'],
+['خ','khāʾ','throat, nearest','Shape','الشكل','al-Ḥakīm, the Wise','الحكيم','al-Hanʿa','الهنعة'],
+['ق','qāf','back of the tongue','The Throne','العرش','al-Muḥīṭ, the All-Encompassing','المحيط','al-Dhirāʿ, the Forearm','الذراع'],
+['ك','kāf','back of the tongue','The Footstool','الكرسي','al-Shakūr, the Grateful','الشكور','al-Nathra','النثرة'],
+['ج','jīm','middle of the tongue','The starless sphere','الفلك الأطلس','al-Ghanī, the Independent','الغني','al-Ṭarf, the Glance','الطرف'],
+['ش','shīn','middle of the tongue','Sphere of the fixed stars, the mansions','فلك المنازل','al-Muqtadir, the Determiner','المقتدر','al-Jabha, the Forehead','الجبهة'],
+['ي','yāʾ','middle of the tongue','First heaven, Saturn: Abraham','فلك زحل','al-Rabb, the Lord','الرب','al-Zubra, the Mane','الزبرة'],
+['ض','ḍād','side of the tongue','Second heaven, Jupiter: Moses','فلك المشتري','al-ʿAlīm, the Knowing','العليم','al-Ṣarfa','الصرفة'],
+['ل','lām','tip of the tongue','Third heaven, Mars: Aaron','فلك المريخ','al-Qāhir, the Overpowering','القاهر','al-ʿAwwāʾ, the Barker','العواء'],
+['ن','nūn','tip of the tongue','Fourth heaven, the Sun: Idrīs','فلك الشمس','al-Nūr, the Light','النور','al-Simāk','السماك'],
+['ر','rāʾ','tip of the tongue','Fifth heaven, Venus: Joseph','فلك الزهرة','al-Muṣawwir, the Form-Giver','المصور','al-Ghafr','الغفر'],
+['ط','ṭāʾ','tongue on the gum','Sixth heaven, Mercury: Jesus','فلك عطارد','al-Muḥṣī, the Counter','المحصي','al-Zubānā, the Claws','الزبانى'],
+['د','dāl','tongue on the gum','Seventh heaven, the Moon: Adam','فلك القمر','al-Mubīn, the Clarifier','المبين','al-Iklīl, the Crown','الإكليل'],
+['ت','tāʾ','tongue on the gum','Fire, the sphere of ether','النار','al-Qābiḍ, the Grasper','القابض','al-Qalb, the Heart','القلب'],
+['ز','zāy','whistled at the teeth','Air','الهواء','al-Ḥayy, the Living','الحي','al-Shawla, the Sting','الشولة'],
+['س','sīn','whistled at the teeth','Water','الماء','al-Muḥyī, the Life-Giver','المحيي','al-Naʿāʾim','النعائم'],
+['ص','ṣād','whistled at the teeth','Earth','التراب','al-Mumīt, the Death-Giver','المميت','al-Balda','البلدة'],
+['ظ','ẓāʾ','tongue between the teeth','Minerals','المعادن','al-ʿAzīz, the Mighty','العزيز','Saʿd al-Dhābiḥ','سعد الذابح'],
+['ث','thāʾ','tongue between the teeth','Plants','النبات','al-Razzāq, the Provider','الرزاق','Saʿd Bulaʿ','سعد بلع'],
+['ذ','dhāl','tongue between the teeth','Animals','الحيوان','al-Mudhill, the Abaser','المذل','Saʿd al-Suʿūd','سعد السعود'],
+['ف','fāʾ','lip on the teeth','Angels','الملائكة','al-Qawī, the Strong','القوي','Saʿd al-Akhbiya','سعد الأخبية'],
+['ب','bāʾ','the two lips','Jinn','الجن','al-Laṭīf, the Subtle','اللطيف','al-Fargh al-Muqaddam','الفرغ المقدم'],
+['م','mīm','the two lips','The human being','الإنسان','al-Jāmiʿ, the Gatherer','الجامع','al-Fargh al-Muʾakhkhar','الفرغ المؤخر'],
+['و','wāw','the two lips','The ranks and degrees','المراتب','Rafīʿ al-Darajāt, Raiser of Degrees','رفيع الدرجات','Baṭn al-Ḥūt, Belly of the Fish','بطن الحوت']];
+const NOTES=['The first thing the Breath shapes: the Intellect, which Ibn ʿArabī identifies with the Pen of the Qur’an (68:1). Hamza is struck in the deepest part of the throat.','The Soul, the Preserved Tablet on which the Pen writes (85:22).','Nature: not a thing you can see, but the power by which the four qualities, hot, cold, wet and dry, come to be.','The “dust” (habāʾ): the formless stuff in which the shapes of the world are opened, like plaster before a wall is moulded.','The one body of the whole cosmos, before any shape divides it.','Shape itself: the round, from which every figure of the world comes.','The Throne of mercy that the Qur’an says encompasses all things (7:156). The Breath has left the throat.','The Footstool of the Throne verse, which “extends over the heavens and the earth” (2:255).','The great sphere with no stars, whose turning makes the day.','The sphere in which the twenty-eight houses of the moon are set: the place where this very scheme is written in the sky.','The heavens now begin, each the house of a prophet met on the Night Journey.','','','The Sun at the centre of the seven, the heart of the heavens.','','','The lowest heaven, nearest to us: Adam’s.','The four elements follow, each with the Name that governs it: fire grasps, air lives, water gives life, earth takes it back.','','','','The three kingdoms of this world begin.','','','The Breath reaches the lips. Angels, jinn and humans are the three kinds that speak and are spoken to.','','The human being is given al-Jāmiʿ, the Gatherer, because a human gathers every level above it.','The last letter is not a thing but an order: the ranks that hold everything in its place.'];
+const G=[[0,5,'throat'],[6,7,'back of tongue'],[8,10,'middle'],[11,11,'side'],[12,14,'tip'],[15,17,'gum'],[18,20,'teeth, whistled'],[21,23,'between teeth'],[24,24,'lip'],[25,27,'lips']];
+const GC=['#7a3b8a','#5b4aa0','#3c58a8','#2c6c9e','#22808b','#2c8a6a','#5b8a3a','#8a7a2a','#a25a2a','#b0392b'];
+const S='http://www.w3.org/2000/svg',w=document.getElementById('w'),C=410,R1=388,R0=300,N=28;
+const pol=(r,a)=>[C+r*Math.sin(a),C-r*Math.cos(a)];
+const arc=(r0,r1,a0,a1)=>{const[p,q]=pol(r1,a0),[u,v]=pol(r1,a1),[x,y]=pol(r0,a1),[m,n]=pol(r0,a0);return `M${p} ${q}A${r1} ${r1} 0 0 1 ${u} ${v}L${x} ${y}A${r0} ${r0} 0 0 0 ${m} ${n}Z`};
+let h=`<circle cx="${C}" cy="${C}" r="${R0-26}" fill="none" stroke="var(--rule)"/>`;
+const step=2*Math.PI/N;
+G.forEach(([a,b,lab],k)=>{const a0=a*step+.01,a1=(b+1)*step-.01,r=R0-14,[p,q]=pol(r,a0),[u,v]=pol(r,a1);h+=`<path class="grp" stroke="${GC[k]}" d="M${p} ${q}A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${u} ${v}"/>`;});
+D.forEach((d,i)=>{const a0=i*step,a1=(i+1)*step,[tx,ty]=pol((R0+R1)/2+6,(a0+a1)/2),[nx,ny]=pol(R1-12,(a0+a1)/2);h+=`<g class="L" data-i="${i}" tabindex="0" role="button" aria-label="${i+1}: ${d[1]}, ${d[3]}"><path class="seg-l" d="${arc(R0,R1,a0,a1)}"/><text x="${tx}" y="${ty+14}" text-anchor="middle" font-size="40">${d[0]}</text><text class="n" x="${nx}" y="${ny+4}" text-anchor="middle">${i+1}</text></g>`;});
+h+=`<g id="inner"><text id="cAr" x="${C}" y="${C-36}" text-anchor="middle" font-size="44" style="font-family:Amiri,serif;fill:var(--lap)"></text><text id="cEn" x="${C}" y="${C+16}" text-anchor="middle" font-size="24" style="font:800 24px 'Alegreya Sans',sans-serif;fill:var(--ink)"></text><text id="cSub" x="${C}" y="${C+46}" text-anchor="middle" style="font:500 17px 'Alegreya Sans',sans-serif;fill:var(--soft)"></text><text x="${C}" y="${C+120}" text-anchor="middle" class="glab" id="gLab"></text></g>`;
+h+=`<g id="moonMk" style="display:none"><circle r="15" fill="var(--moon)" stroke="var(--ink)" stroke-width="1.2"/><circle r="15" cx="7" fill="var(--panel)" opacity=".85"/></g>`;
+h+=`<circle id="puff" r="0" fill="var(--lap)" opacity="0"/>`;
+w.innerHTML=h;
+const Ls=[...w.querySelectorAll('.L')];let cur=0,lang='en',timer=null;
+const $=id=>document.getElementById(id);
+function grp(i){return G.findIndex(g=>i>=g[0]&&i<=g[1])}
+function show(i,lit){cur=i;const d=D[i];Ls.forEach((g,k)=>{g.classList.toggle('on',k===i);if(lit!==undefined)g.classList.toggle('lit',k<=lit)});
+$('no').textContent=`Letter ${i+1} of 28`;$('lvl').textContent=d[3];$('lvlar').textContent=d[4];$('let').textContent=d[0];
+$('dLet').textContent=d[1];$('dPlace').textContent=d[2];$('dName').innerHTML=`${d[5]} <span class="ar" lang="ar">${d[6]}</span>`;$('dMan').innerHTML=`${i+1}. ${d[7]} <span class="ar" lang="ar">${d[8]}</span>`;
+$('note').textContent=NOTES[i]||'';$('cAr').textContent=lang==='ar'?d[4]:d[0];$('cEn').textContent=lang==='ar'?d[6]:d[3];$('cSub').textContent=lang==='ar'?d[8]:d[5];$('gLab').textContent='sounded at: '+d[2];
+const g=grp(i);$('gLab').setAttribute('fill',GC[g]);}
+Ls.forEach((g,i)=>{g.addEventListener('click',()=>{stop();show(i,null)});g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stop();show(i)}});});
+function stop(){if(timer){clearInterval(timer);timer=null;$('breathe').textContent='▶ Breathe'}}
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('breathe').onclick=()=>{if(timer){stop();return}Ls.forEach(g=>g.classList.remove('lit'));let i=0;show(0,0);$('breathe').textContent='❚❚ Pause';timer=setInterval(()=>{i++;if(i>=N){stop();return}show(i,i)},reduce?1200:1500)};
+$('prev').onclick=()=>{stop();show((cur+N-1)%N)};$('next').onclick=()=>{stop();show((cur+1)%N)};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'){stop();show((cur+1)%N)}if(e.key==='ArrowLeft'){stop();show((cur+N-1)%N)}});
+$('lEn').onclick=()=>{lang='en';$('lEn').setAttribute('aria-pressed','true');$('lAr').setAttribute('aria-pressed','false');show(cur)};
+$('lAr').onclick=()=>{lang='ar';$('lAr').setAttribute('aria-pressed','true');$('lEn').setAttribute('aria-pressed','false');show(cur)};
+// moon
+function moonLon(t){const d=t/86400000+2440587.5-2451545,r=Math.PI/180;const L=218.316+13.176396*d,M=134.963+13.064993*d,F=93.272+13.22935*d,Dm=297.85+12.190749*d,Ms=357.529+0.98560028*d;
+let l=L+6.289*Math.sin(M*r)+1.274*Math.sin((2*Dm-M)*r)+0.658*Math.sin(2*Dm*r)+0.214*Math.sin(2*M*r)-0.186*Math.sin(Ms*r)-0.114*Math.sin(2*F*r)+1.397*(d/36525);return((l%360)+360)%360}
+$('moonBtn').onclick=()=>{stop();const lon=moonLon(Date.now()),i=Math.floor(lon/(360/28)),a=(lon/360)*2*Math.PI,[x,y]=pol(R1+0.0-0.0+(-0),0);const p=pol(R0-58,a);const m=$('moonMk');m.style.display='';m.setAttribute('transform',`translate(${p[0]} ${p[1]})`);show(i);
+$('moonLine').textContent=`Tonight the moon stands at about ${lon.toFixed(1)}° along the zodiac, in house ${i+1}, ${D[i][7]}: the letter ${D[i][1]}, the level of ${D[i][3].replace(/^The /,'the ')}.`};
+document.getElementById('tb').innerHTML=D.map((d,i)=>`<tr><td>${i+1}</td><td class="a" lang="ar">${d[0]}</td><td>${d[3]}<br><span lang="ar" style="font-family:Amiri,serif">${d[4]}</span></td><td>${d[5]}</td><td>${d[7]}</td></tr>`).join('');
+show(0);
+}
+</script>
+</body>
+</html>
